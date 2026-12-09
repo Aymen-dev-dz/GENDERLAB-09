@@ -1,226 +1,608 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-outfit font-black text-3xl text-white leading-tight">
-            {{ __('Soumission d\'Échantillon') }}
-        </h2>
-        <p class="text-slate-400 text-sm mt-1">Assistant intelligent de préparation du prélèvement biologique.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="font-outfit font-black text-3xl text-white leading-tight">
+                    {{ __('Nouvelle Demande d\'Analyse') }}
+                </h2>
+                <p class="text-slate-300 text-sm mt-1">Configurez votre échantillon, contrôlez la qualité photo et générez votre QR BioTag.</p>
+            </div>
+            <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white bg-white/10 hover:bg-white/15 px-4 py-2.5 rounded-xl border border-white/10 transition self-start">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                Retour au tableau de bord
+            </a>
+        </div>
     </x-slot>
 
-    <div class="py-12 bg-slate-50 min-h-screen">
-    <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-        
-        <!-- Multi-step Form Container using Alpine.js -->
-        <div x-data="{ step: 1, deliveryType: 'courier' }" class="bg-white overflow-hidden shadow-2xl shadow-indigo-900/10 sm:rounded-[2.5rem] border border-slate-100 p-8 lg:p-12 relative">
-            
-            <!-- Progress Bar -->
-            <div class="mb-12 relative px-4">
-                <div class="overflow-hidden bg-slate-100 h-1.5 rounded-full w-full">
-                    <div class="h-full bg-indigo-600 transition-all duration-700 cubic-bezier(0.4, 0, 0.2, 1)" 
-                            :style="'width: ' + ((step / 3) * 100) + '%'"></div>
-                </div>
-                <div class="flex justify-between mt-5 px-1 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] relative z-10 w-full">
-                    <span :class="{'text-indigo-600': step >= 1}" class="transition duration-500">I. Profilage ADN</span>
-                    <span :class="{'text-indigo-600': step >= 2}" class="transition duration-500">II. Qualification IA</span>
-                    <span :class="{'text-indigo-600': step >= 3}" class="transition duration-500">III. Logistique</span>
-                </div>
-            </div>
+    @php
+        $speciesJson = $species->map(fn($s) => [
+            'id' => (string) $s->id,
+            'name' => $s->name,
+            'family' => $s->family,
+            'primer' => $s->primer_set ?: 'CHD1 Universel',
+        ])->values();
+    @endphp
 
-            <form action="{{ route('client.store') }}" method="POST" id="submissionForm" enctype="multipart/form-data">
-                @csrf
+    <div class="py-10 bg-slate-50 min-h-screen"
+         x-data="sampleSubmission({
+             speciesList: @js($speciesJson),
+             unitPrices: @js($unitPrices),
+             initialSpeciesId: @js(old('species_id', '')),
+             initialCustomSpecies: @js(old('custom_species_name', '')),
+             initialAnalysisType: @js(old('analysis_type', 'sexage')),
+             initialSampleType: @js(old('sample_type', 'feather')),
+             initialQuantity: @js((int) old('quantity', 3)),
+             initialDelivery: @js(old('delivery_method', 'courier')),
+             initialNotes: @js(old('notes', '')),
+             assistantUrl: @js(route('client.assistant')),
+             csrfToken: @js(csrf_token())
+         })">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-                @if($errors->any())
-                    <div class="mb-6 rounded-3xl border border-red-200 bg-red-50 p-5 text-red-700">
-                        <p class="font-black uppercase tracking-widest text-xs mb-3">Erreur de validation</p>
-                        <ul class="list-disc list-inside text-sm space-y-1">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
+                <!-- Main Multi-step Form -->
+                <div class="lg:col-span-8 bg-white overflow-hidden shadow-xl shadow-slate-900/5 rounded-3xl border border-slate-200/80 p-6 sm:p-10">
+                    <!-- Progress Stepper -->
+                    <div class="mb-10">
+                        <div class="overflow-hidden bg-slate-100 h-2 rounded-full w-full">
+                            <div class="h-full bg-gradient-to-r from-cyan-500 to-indigo-600 transition-all duration-500 ease-out"
+                                 :style="'width: ' + ((step / 3) * 100) + '%'"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 mt-4 text-[11px] font-bold uppercase tracking-wider">
+                            <button type="button" @click="step = 1"
+                                    :class="step >= 1 ? 'text-indigo-700' : 'text-slate-400'"
+                                    class="text-left transition cursor-pointer">
+                                1. Cible ADN
+                            </button>
+                            <button type="button" @click="goToStep2()"
+                                    :class="step >= 2 ? 'text-indigo-700' : 'text-slate-400'"
+                                    class="text-center transition cursor-pointer">
+                                2. Contrôle Photo
+                            </button>
+                            <button type="button" @click="if (validateStep1()) step = 3"
+                                    :class="step >= 3 ? 'text-indigo-700' : 'text-slate-400'"
+                                    class="text-right transition cursor-pointer">
+                                3. Expédition
+                            </button>
+                        </div>
                     </div>
-                @endif
-                
-                <!-- STEP 1: ESPÈCE & TYPE -->
-                <div x-show="step === 1" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0 transform translate-y-4" x-transition:enter-end="opacity-100 transform translate-y-0">
-                    <div class="mb-10 text-center">
-                        <h3 class="text-3xl font-black font-outfit text-slate-900 tracking-tight">Cible Génétique</h3>
-                        <p class="text-slate-500 text-sm mt-3 max-w-md mx-auto">Identifiez officiellement l'individu. Ces données seront gravées sur le certificat final.</p>
-                    </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10">
-                        <div class="group">
-                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 transition">Espèce de l'oiseau</label>
-                            <div class="relative">
-                                <select name="species_id" required class="block w-full border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 rounded-2xl py-4 shadow-sm transition appearance-none cursor-pointer">
-                                    <option value="" disabled selected>Choisir une espèce...</option>
-                                    @foreach($species as $sp)
-                                        <option value="{{ $sp->id }}">{{ $sp->name }} ({{ $sp->family }})</option>
+                    <form action="{{ route('client.store') }}" method="POST" id="submissionForm" enctype="multipart/form-data">
+                        @csrf
+
+                        @if($errors->any())
+                            <div class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-800">
+                                <p class="font-bold uppercase tracking-wider text-xs mb-2">Erreur de validation</p>
+                                <ul class="list-disc list-inside text-sm space-y-1">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
                                     @endforeach
-                                    <option value="autre">Autre espèce (Inconnue / Non listée)</option>
-                                </select>
-                                <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </ul>
+                            </div>
+                        @endif
+
+                        <!-- Inline Step 1 error banner -->
+                        <div x-show="stepError" x-cloak class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900 text-sm font-semibold flex items-center justify-between gap-3">
+                            <span x-text="stepError"></span>
+                            <button type="button" @click="stepError = ''" class="text-xs underline">Fermer</button>
+                        </div>
+
+                        <!-- STEP 1: ESPÈCE, ANALYSE & SUPPORT -->
+                        <div x-show="step === 1" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+                            <div class="mb-8">
+                                <h3 class="text-2xl font-black font-outfit text-slate-900">Cible génétique &amp; prélèvement</h3>
+                                <p class="text-slate-500 text-sm mt-1">Ces informations seront associées au QR BioTag et au certificat PDF final.</p>
+                            </div>
+
+                            <!-- Analysis Type Cards -->
+                            <div class="mb-7">
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-3">Type d'analyse</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <label class="cursor-pointer rounded-2xl border-2 p-4 transition-all"
+                                           :class="analysisType === 'sexage' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'">
+                                        <input type="radio" name="analysis_type" value="sexage" x-model="analysisType" class="sr-only">
+                                        <div class="text-sm font-black text-slate-900">Sexage ADN</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">PCR CHD1 (♂ / ♀)</div>
+                                        <div class="text-xs font-bold text-indigo-700 mt-2 tabular-nums">1 500 DA / unité</div>
+                                    </label>
+                                    <label class="cursor-pointer rounded-2xl border-2 p-4 transition-all"
+                                           :class="analysisType === 'parentage' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'">
+                                        <input type="radio" name="analysis_type" value="parentage" x-model="analysisType" class="sr-only">
+                                        <div class="text-sm font-black text-slate-900">Test de Parenté</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">Filiation &amp; lignée</div>
+                                        <div class="text-xs font-bold text-indigo-700 mt-2 tabular-nums">3 000 DA / unité</div>
+                                    </label>
+                                    <label class="cursor-pointer rounded-2xl border-2 p-4 transition-all"
+                                           :class="analysisType === 'pathogens' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'">
+                                        <input type="radio" name="analysis_type" value="pathogens" x-model="analysisType" class="sr-only">
+                                        <div class="text-sm font-black text-slate-900">Bilan Pathogènes</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">PBFD, Polyoma, Chlamydia</div>
+                                        <div class="text-xs font-bold text-indigo-700 mt-2 tabular-nums">5 500 DA / unité</div>
+                                    </label>
                                 </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                                <div>
+                                    <label for="species_id" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Espèce de l'oiseau *</label>
+                                    <select id="species_id" name="species_id" x-model="speciesId" required
+                                            class="block w-full border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl py-3.5 text-sm font-medium text-slate-900">
+                                        <option value="" disabled>Choisir une espèce...</option>
+                                        @foreach($species as $sp)
+                                            <option value="{{ $sp->id }}">{{ $sp->name }} ({{ $sp->family }})</option>
+                                        @endforeach
+                                        <option value="autre">Autre espèce (préciser le nom)</option>
+                                    </select>
+                                    <p x-show="selectedSpeciesPrimer" x-cloak class="text-xs text-indigo-600 font-semibold mt-1.5">
+                                        Jeu d'amorces associé : <span class="font-mono" x-text="selectedSpeciesPrimer"></span>
+                                    </p>
+                                </div>
+
+                                <div x-show="speciesId === 'autre'" x-cloak>
+                                    <label for="custom_species_name" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Nom exact de l'espèce *</label>
+                                    <input id="custom_species_name" type="text" name="custom_species_name" x-model="customSpeciesName"
+                                           placeholder="Ex: Eclectus roratus, Chardonneret..."
+                                           class="block w-full border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl py-3.5 text-sm text-slate-900">
+                                </div>
+
+                                <div>
+                                    <label for="sample_type" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Support biologique *</label>
+                                    <select id="sample_type" name="sample_type" x-model="sampleType" required
+                                            class="block w-full border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl py-3.5 text-sm font-medium text-slate-900">
+                                        <option value="feather">Plume (extraction bulbe)</option>
+                                        <option value="blood">Sang (carte FTA / buvard)</option>
+                                        <option value="eggshell">Coquille (membrane interne)</option>
+                                    </select>
+                                    <p class="text-xs text-slate-500 mt-1.5" x-text="sampleHint"></p>
+                                </div>
+
+                                <div>
+                                    <label for="quantity" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Quantité d'échantillons / oiseaux *</label>
+                                    <input id="quantity" type="number" name="quantity" min="1" max="50" x-model.number="quantity" required
+                                           class="block w-full border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl py-3.5 text-sm font-bold text-slate-900 tabular-nums">
+                                </div>
+
+                                <div :class="speciesId === 'autre' ? '' : 'md:col-span-2'">
+                                    <label for="notes" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">N° de bague / Note d'identification</label>
+                                    <input id="notes" type="text" name="notes" x-model="notes"
+                                           placeholder="Ex: Bague #DZ-2026-04, couple volière B..."
+                                           class="block w-full border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl py-3.5 text-sm text-slate-900">
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end pt-6 border-t border-slate-100">
+                                <button type="button" @click="goToStep2()"
+                                        class="bg-indigo-600 hover:bg-slate-900 text-white font-bold text-sm py-3.5 px-8 rounded-xl shadow-lg shadow-indigo-600/20 transition inline-flex items-center gap-2 cursor-pointer">
+                                    Continuer vers le contrôle photo
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                                </button>
                             </div>
                         </div>
 
-                        <div class="group">
-                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 transition">Support Biologique</label>
-                            <div class="relative">
-                                <select name="sample_type" required class="block w-full border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 rounded-2xl py-4 shadow-sm transition appearance-none cursor-pointer">
-                                    <option value="feather">Plume (Extraction Bulbe)</option>
-                                    <option value="blood">Sang (Papier FTA / Buvard)</option>
-                                    <option value="eggshell">Coquille (Membrane interne)</option>
-                                </select>
-                                <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        <!-- STEP 2: REAL IMAGE QUALITY ANALYZER -->
+                        <div x-show="step === 2" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+                            <div class="mb-8">
+                                <h3 class="text-2xl font-black font-outfit text-slate-900">Contrôle visuel du prélèvement</h3>
+                                <p class="text-slate-500 text-sm mt-1">Ajoutez une photo de votre prélèvement (optionnel). Notre analyseur mesure la résolution, la luminosité et la netteté en direct.</p>
+                            </div>
+
+                            <div class="rounded-3xl bg-slate-900 p-6 sm:p-8 border border-indigo-500/25 text-white">
+                                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+                                    <div>
+                                        <h4 class="font-bold text-lg">Cliché de pré-vérification</h4>
+                                        <p class="text-xs text-slate-400 mt-0.5">Formats acceptés : JPG, PNG, WEBP (max 5 Mo)</p>
+                                    </div>
+                                    <label for="pre_scan_image"
+                                           class="cursor-pointer inline-flex items-center gap-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs uppercase tracking-wider py-3 px-5 rounded-xl transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        <span x-text="imageFileName || 'Choisir une photo'"></span>
+                                        <input type="file" id="pre_scan_image" name="pre_scan_image" class="hidden" accept="image/*" @change="analyzeImage($event)">
+                                    </label>
                                 </div>
+
+                                <!-- Live Preview & Real Canvas Metrics -->
+                                <div x-show="previewUrl" x-cloak class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-slate-950/70 rounded-2xl p-4 border border-white/10">
+                                    <div class="md:col-span-5">
+                                        <img :src="previewUrl" alt="Aperçu du prélèvement" class="w-full h-48 object-cover rounded-xl border border-white/10">
+                                    </div>
+                                    <div class="md:col-span-7 space-y-3 text-left">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs uppercase tracking-wider text-slate-400 font-bold">Diagnostic optique</span>
+                                            <span class="px-3 py-1 rounded-full text-xs font-bold"
+                                                  :class="imageAnalysis.verdictOk ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'"
+                                                  x-text="imageAnalysis.verdictLabel"></span>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-3 text-center tabular-nums">
+                                            <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                                                <div class="text-[10px] text-slate-400 uppercase">Résolution</div>
+                                                <div class="text-xs font-bold text-white mt-1" x-text="imageAnalysis.dimensions"></div>
+                                            </div>
+                                            <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                                                <div class="text-[10px] text-slate-400 uppercase">Luminosité</div>
+                                                <div class="text-xs font-bold text-white mt-1" x-text="imageAnalysis.brightness + '%'"></div>
+                                            </div>
+                                            <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                                                <div class="text-[10px] text-slate-400 uppercase">Netteté</div>
+                                                <div class="text-xs font-bold text-white mt-1" x-text="imageAnalysis.sharpnessLabel"></div>
+                                            </div>
+                                        </div>
+                                        <p class="text-xs text-slate-300 leading-relaxed" x-text="imageAnalysis.advice"></p>
+                                    </div>
+                                </div>
+
+                                <div x-show="!previewUrl" class="py-8 border-2 border-dashed border-white/15 rounded-2xl text-slate-400 text-sm">
+                                    Aucune photo sélectionnée. Vous pouvez importer une photo pour vérifier le bulbe/support ou passer directement à l'étape suivante.
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between items-center pt-6 mt-8 border-t border-slate-100">
+                                <button type="button" @click="step = 1" class="text-slate-500 hover:text-slate-900 font-bold text-sm transition cursor-pointer">Retour</button>
+                                <button type="button" @click="step = 3"
+                                        class="bg-indigo-600 hover:bg-slate-900 text-white font-bold text-sm py-3.5 px-8 rounded-xl shadow-lg shadow-indigo-600/20 transition cursor-pointer">
+                                    Étape logistique
+                                </button>
                             </div>
                         </div>
 
-                        <div class="group">
-                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 transition">Quantité d'unités</label>
-                            <input type="number" name="quantity" min="1" value="3" required class="block w-full border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 rounded-2xl py-4 shadow-sm transition">
-                        </div>
+                        <!-- STEP 3: LOGISTIQUE & RÉCAPITULATIF RÉEL -->
+                        <div x-show="step === 3" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+                            <div class="mb-8">
+                                <h3 class="text-2xl font-black font-outfit text-slate-900">Mode d'acheminement &amp; confirmation</h3>
+                                <p class="text-slate-500 text-sm mt-1">Choisissez comment votre échantillon parviendra au laboratoire GenDer Lab.</p>
+                            </div>
 
-                        <div class="group">
-                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 transition">Note d'identification</label>
-                            <input type="text" name="notes" placeholder="Ex: Mâle supposé, Bague #2024..." class="block w-full border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 rounded-2xl py-4 shadow-sm transition">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+                                <label class="relative flex cursor-pointer rounded-2xl border-2 p-6 transition-all"
+                                       :class="deliveryType === 'courier' ? 'border-indigo-600 bg-indigo-50/40 shadow-md' : 'border-slate-200 bg-slate-50'">
+                                    <input type="radio" name="delivery_method" value="courier" class="sr-only" x-model="deliveryType">
+                                    <div>
+                                        <div class="text-indigo-600 mb-3">
+                                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                                        </div>
+                                        <div class="text-lg font-black text-slate-900">Envoi Postal / Coursier</div>
+                                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">Glissez votre sachet zip sec avec l'étiquette QR imprimée.</p>
+                                    </div>
+                                </label>
+
+                                <label class="relative flex cursor-pointer rounded-2xl border-2 p-6 transition-all"
+                                       :class="deliveryType === 'dropoff' ? 'border-indigo-600 bg-indigo-50/40 shadow-md' : 'border-slate-200 bg-slate-50'">
+                                    <input type="radio" name="delivery_method" value="dropoff" class="sr-only" x-model="deliveryType">
+                                    <div>
+                                        <div class="text-emerald-600 mb-3">
+                                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        </div>
+                                        <div class="text-lg font-black text-slate-900">Dépôt direct au Labo</div>
+                                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">Remettez directement votre prélèvement au laboratoire en Algérie.</p>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <!-- Real Order Summary before submit -->
+                            <div class="rounded-2xl bg-slate-900 text-white p-6 mb-8">
+                                <div class="text-xs font-bold uppercase tracking-wider text-cyan-300 mb-4">Récapitulatif de votre demande</div>
+                                <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                                    <div>
+                                        <dt class="text-xs text-slate-400">Espèce</dt>
+                                        <dd class="font-bold mt-0.5" x-text="displaySpeciesName"></dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-xs text-slate-400">Analyse</dt>
+                                        <dd class="font-bold mt-0.5" x-text="analysisLabel"></dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-xs text-slate-400">Support × Qté</dt>
+                                        <dd class="font-bold mt-0.5 tabular-nums" x-text="sampleTypeLabel + ' × ' + quantity"></dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-xs text-slate-400">Total estimé</dt>
+                                        <dd class="font-extrabold text-emerald-400 mt-0.5 tabular-nums" x-text="formattedTotal + ' DA'"></dd>
+                                    </div>
+                                </dl>
+                            </div>
+
+                            <div class="flex justify-between items-center pt-6 border-t border-slate-100">
+                                <button type="button" @click="step = 2" class="text-slate-500 hover:text-slate-900 font-bold text-sm transition cursor-pointer">Retour</button>
+                                <button type="submit"
+                                        class="bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-700 hover:to-cyan-700 text-white font-extrabold text-sm py-4 px-8 rounded-xl shadow-xl transition cursor-pointer">
+                                    Valider &amp; Générer le QR BioTag
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Sidebar: 100% Real Interactive Tools -->
+                <div class="lg:col-span-4 space-y-6">
+
+                    <!-- Real Live Price Calculator -->
+                    <div class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-3xl p-7 text-white border border-indigo-500/25 shadow-xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Estimation en direct</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-mono tabular-nums" x-text="quantity + ' unité(s)'"></span>
+                        </div>
+                        <div class="text-3xl font-black font-outfit tabular-nums text-white" x-text="formattedTotal + ' DA'"></div>
+                        <p class="text-xs text-slate-300 mt-1" x-text="analysisLabel + ' (' + unitPrice.toLocaleString('fr-FR') + ' DA / unité)'"></p>
+                        <div class="mt-5 pt-4 border-t border-white/10 space-y-2 text-xs text-slate-300">
+                            <div class="flex justify-between"><span>Sexage ADN</span><span class="font-mono">1 500 DA</span></div>
+                            <div class="flex justify-between"><span>Test de Parenté</span><span class="font-mono">3 000 DA</span></div>
+                            <div class="flex justify-between"><span>Bilan Pathogènes PCR</span><span class="font-mono">5 500 DA</span></div>
                         </div>
                     </div>
 
-                    <div class="flex justify-center mt-12 bg-slate-50 -mx-12 -mb-12 p-10 rounded-b-[2.5rem]">
-                        <button type="button" @click="step = 2" class="bg-indigo-600 hover:bg-slate-900 text-white font-black text-sm uppercase tracking-widest py-5 px-12 rounded-2xl shadow-xl shadow-indigo-600/20 hover:shadow-indigo-600/40 transition-all flex items-center gap-3 transform hover:-translate-y-1">
-                            Lancer l'Analyse IA
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <!-- Real DB-Backed Lab Assistant -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <h4 class="font-bold text-slate-900 text-sm">Assistant Labo en ligne</h4>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-400">Base SQL</span>
+                        </div>
+
+                        <div x-ref="chatScroll" class="space-y-2.5 max-h-52 overflow-y-auto mb-4 pr-1">
+                            <template x-for="(msg, i) in chatMessages" :key="i">
+                                <div class="p-3 rounded-2xl text-xs leading-relaxed"
+                                     :class="msg.role === 'user' ? 'bg-indigo-600 text-white ml-6' : 'bg-slate-100 text-slate-700 mr-4'"
+                                     x-text="msg.text"></div>
+                            </template>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <label for="assistant_question" class="sr-only">Poser une question au laboratoire</label>
+                            <input id="assistant_question" type="text" x-model="chatDraft" @keydown.enter.prevent="sendQuestion()"
+                                   placeholder="Ex: Ara, plume, prix, mon statut..."
+                                   class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                            <button type="button" @click="sendQuestion()" :disabled="chatLoading"
+                                    class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer">
+                                <span x-show="!chatLoading">Envoyer</span>
+                                <span x-show="chatLoading" x-cloak>...</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Real Interactive Extraction Guide Modal Trigger (replaces fake video card) -->
+                    <div class="bg-slate-900 rounded-3xl p-6 text-white border border-white/10">
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">Protocole visuel</div>
+                        <button type="button" @click="guideModal = true"
+                                class="w-full relative rounded-2xl overflow-hidden aspect-video bg-slate-950 group text-left cursor-pointer border border-white/10">
+                            <img src="{{ asset('images/how_it_works.png') }}" alt="Protocole d'extraction GenDer Lab" class="w-full h-full object-cover opacity-75 group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
+                            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                                <span class="text-xs font-bold text-white">Ouvrir le guide illustré (4 étapes)</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-cyan-400 text-slate-950 font-bold text-[11px]">Voir</span>
+                            </div>
                         </button>
                     </div>
                 </div>
-
-                <!-- STEP 2: IA SCAN -->
-                <div x-show="step === 2" style="display: none;" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100">
-                    <div class="mb-10 text-center">
-                        <h3 class="text-3xl font-black font-outfit text-slate-900 tracking-tight">Vérification Bio-Visuo</h3>
-                        <p class="text-slate-500 text-sm mt-3 max-w-md mx-auto">Validez la conformité du prélèvement pour garantir l'extraction d'ADN.</p>
-                    </div>
-
-                    <div class="bg-slate-900 rounded-[2rem] p-10 text-center border border-indigo-500/30 relative overflow-hidden group">
-                        <div class="absolute inset-0 bg-gradient-to-br from-indigo-900/50 to-transparent"></div>
-                        <div class="relative z-10">
-                            <div class="w-16 h-16 bg-indigo-500/10 rounded-2xl flex items-center justify-center text-indigo-400 mx-auto mb-6 border border-indigo-500/20">
-                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>
-                            </div>
-                            <h4 class="text-white font-bold text-xl mb-3">Télécharger un cliché macro</h4>
-                            <p class="text-indigo-200/60 text-sm max-w-xs mx-auto mb-8">Le système GenDer Lab analysera automatiquement votre cliché pour valider la qualité du prélèvement avant l'extraction ADN.</p>
-                            
-                            <label for="pre_scan_image" class="cursor-pointer inline-flex items-center gap-3 bg-white hover:bg-indigo-50 text-indigo-900 font-black text-xs uppercase tracking-widest py-4 px-10 rounded-xl transition shadow-xl">
-                                <span id="file_name">Choisir un fichier</span>
-                                <input type="file" id="pre_scan_image" name="pre_scan_image" class="hidden" accept="image/*" @change="document.getElementById('file_name').textContent = $event.target.files[0]?.name || 'Choisir un fichier'">
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="flex justify-between items-center mt-12 bg-slate-50 -mx-12 -mb-12 p-10 rounded-b-[2.5rem]">
-                        <button type="button" @click="step = 1" class="text-slate-400 hover:text-slate-800 font-black text-xs uppercase tracking-widest transition">Retour</button>
-                        <button type="button" @click="step = 3" class="bg-indigo-600 hover:bg-slate-900 text-white font-black text-sm uppercase tracking-widest py-5 px-12 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1">Étape Logistique</button>
-                    </div>
-                </div>
-
-                <!-- STEP 3: LOGISTIQUE -->
-                <div x-show="step === 3" style="display: none;" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0 transform translate-y-4" x-transition:enter-end="opacity-100 transform translate-y-0">
-                    <div class="mb-10 text-center">
-                        <h3 class="text-3xl font-black font-outfit text-slate-900 tracking-tight">Expédition BioScan</h3>
-                        <p class="text-slate-500 text-sm mt-3 max-w-sm mx-auto">Comment la matière organique arrivera-t-elle au laboratoire ?</p>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-                        <label class="relative flex cursor-pointer rounded-3xl border-2 p-8 transition-all" :class="{'border-indigo-600 bg-indigo-50/10 shadow-lg': deliveryType === 'courier', 'border-slate-100 bg-slate-50': deliveryType !== 'courier' }">
-                            <input type="radio" name="delivery_method" value="courier" class="sr-only" @click="deliveryType = 'courier'" checked>
-                            <div class="w-full">
-                                <div class="text-indigo-600 mb-4">
-                                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
-                                </div>
-                                <h4 class="text-xl font-black text-slate-900 mb-2">Envoi Postal</h4>
-                                <p class="text-xs text-slate-500 font-medium leading-relaxed">Glissez votre kit dans une enveloppe sécurisée avec le QR Code BioScan.</p>
-                            </div>
-                        </label>
-
-                        <label class="relative flex cursor-pointer rounded-3xl border-2 p-8 transition-all" :class="{'border-indigo-600 bg-indigo-50/10 shadow-lg': deliveryType === 'dropoff', 'border-slate-100 bg-slate-50': deliveryType !== 'dropoff' }">
-                            <input type="radio" name="delivery_method" value="dropoff" class="sr-only" @click="deliveryType = 'dropoff'">
-                            <div class="w-full">
-                                <div class="text-emerald-500 mb-4">
-                                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                </div>
-                                <h4 class="text-xl font-black text-slate-900 mb-2">Dépôt Labo</h4>
-                                <p class="text-xs text-slate-500 font-medium leading-relaxed">Gagnez du temps sur l'extraction en déposant directement vos échantillons.</p>
-                            </div>
-                        </label>
-                    </div>
-
-                    @error('delivery_method')
-                        <p class="text-red-500 text-sm font-bold uppercase tracking-widest mb-4">{{ $message }}</p>
-                    @enderror
-
-                    <div class="flex justify-between items-center mt-12 bg-slate-50 -mx-12 -mb-12 p-10 rounded-b-[2.5rem]">
-                        <button type="button" @click="step = 2" class="text-slate-400 hover:text-slate-800 font-black text-xs uppercase tracking-widest transition">Retour</button>
-                        <button type="submit" class="bg-indigo-600 hover:bg-slate-900 text-white font-black text-sm uppercase tracking-widest py-5 px-12 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1">Valider & Générer QR</button>
-                    </div>
-                </div>
-            </form>
+            </div>
         </div>
-        
-        <!-- Support Sections -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-            <div class="bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm">
-                <h4 class="font-black text-slate-900 uppercase tracking-widest text-[10px] mb-6 flex items-center gap-2">
-                    <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full"></span>
-                    Support IA Assistant
-                </h4>
-                <div class="flex gap-4 p-4 bg-slate-50 rounded-2xl mb-4">
-                    <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
-                    </div>
-                    <p class="text-sm text-slate-600 font-medium leading-relaxed">L'IA validera la lisibilité de votre échantillon pour garantir une extraction ADN réussie.</p>
-                </div>
-                <input type="text" placeholder="Doutes sur le prélèvement ? Demandez à l'IA..." class="w-full bg-slate-50 border-0 rounded-2xl px-6 py-4 text-sm font-medium focus:ring-2 focus:ring-indigo-500/20 transition">
-            </div>
 
-            <!-- Pricing Card -->
-            <div class="bg-gradient-to-br from-indigo-600 to-indigo-900 rounded-[2rem] p-8 text-white relative overflow-hidden shadow-xl shadow-indigo-900/20 group hover:shadow-indigo-900/40 transition-all duration-300 transform hover:-translate-y-1 border border-indigo-500/30">
-                <div class="absolute right-0 top-0 w-48 h-48 bg-white/10 rounded-full blur-3xl transition-transform duration-700 group-hover:scale-150"></div>
-                <h4 class="font-black uppercase tracking-widest text-[10px] mb-6 flex items-center gap-2 text-indigo-200 relative z-10">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Tarifs Estimés
-                </h4>
-                
-                <div class="space-y-4 relative z-10 mt-6">
-                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 group-hover:bg-white/15 transition-colors">
-                        <div class="text-xs text-indigo-200 font-bold uppercase tracking-widest mb-1 shadow-sm">Sexage ADN</div>
-                        <div class="font-black text-2xl text-white">1000 — 2000 <span class="text-sm font-bold text-indigo-300">DA</span></div>
+        <!-- Real Illustrated Guide Modal -->
+        <div x-show="guideModal" x-cloak @keydown.escape.window="guideModal = false"
+             role="dialog" aria-modal="true" aria-label="Guide visuel du prélèvement"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+            <div @click.outside="guideModal = false" class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl">
+                <div class="flex items-center justify-between mb-5">
+                    <h3 class="font-outfit font-bold text-xl text-slate-900">Guide visuel : préparer votre prélèvement</h3>
+                    <button type="button" @click="guideModal = false" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">✕</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-indigo-700 mb-1">1. Plumes (3–4 unités)</div>
+                        <p class="text-slate-600 text-xs">Arrachez délicatement sur le bréchet avec le bulbe intact. Ne jamais couper aux ciseaux.</p>
                     </div>
-                    
-                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 group-hover:bg-white/15 transition-colors">
-                        <div class="text-xs text-indigo-200 font-bold uppercase tracking-widest mb-1 shadow-sm">Pathogènes (PCR)</div>
-                        <div class="font-black text-2xl text-white">5000 — 6000 <span class="text-sm font-bold text-indigo-300">DA</span></div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-indigo-700 mb-1">2. Sang / Coquille</div>
+                        <p class="text-slate-600 text-xs">1–2 gouttes séchées 10 min sur papier buvard, ou coquille avec membrane interne sèche.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-indigo-700 mb-1">3. Contrôle photo</div>
+                        <p class="text-slate-600 text-xs">Prenez une photo nette à la lumière du jour pour vérifier que la racine est bien visible.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-indigo-700 mb-1">4. Étiquette QR BioTag</div>
+                        <p class="text-slate-600 text-xs">Imprimez le QR généré après validation et joignez-le au sachet zip individuel.</p>
                     </div>
                 </div>
-                
-                <p class="mt-5 text-[10px] uppercase tracking-wider font-bold text-indigo-200/80 leading-relaxed relative z-10">* Le prix exact dépend de l'espèce cible analysée.</p>
-            </div>
-
-            <div class="bg-slate-900 rounded-[2rem] p-8 text-white relative overflow-hidden group">
-                <div class="absolute right-0 top-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl"></div>
-                <h4 class="font-black uppercase tracking-widest text-[10px] mb-6 flex items-center gap-2 text-indigo-400">
-                    BioScan Academy
-                </h4>
-                <div class="relative rounded-2xl overflow-hidden aspect-video bg-indigo-950 flex items-center justify-center group-hover:scale-[1.02] transition duration-500">
-                    <img src="https://loremflickr.com/600/400/bird?v=2" class="absolute inset-0 w-full h-full object-cover opacity-40">
-                    <div class="w-16 h-16 bg-white/10 backdrop-blur-xl rounded-full flex items-center justify-center border border-white/20 transition group-hover:bg-white/20">
-                        <svg class="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                    </div>
+                <div class="mt-6 flex justify-between items-center">
+                    <a href="{{ route('client.instructions') }}" class="text-xs font-bold text-indigo-600 hover:underline">Ouvrir la page complète des protocoles →</a>
+                    <button type="button" @click="guideModal = false" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Fermer</button>
                 </div>
-                <p class="mt-4 text-xs font-bold text-indigo-300">Tuto: Extraction bulbaire sans stress (Ara sp.)</p>
             </div>
         </div>
     </div>
-    </div>
+
+    <script>
+        function sampleSubmission(config) {
+            return {
+                step: 1,
+                stepError: '',
+                guideModal: false,
+                speciesList: config.speciesList || [],
+                unitPrices: config.unitPrices || { sexage: 1500, pathogens: 5500, parentage: 3000 },
+                speciesId: config.initialSpeciesId || '',
+                customSpeciesName: config.initialCustomSpecies || '',
+                analysisType: config.initialAnalysisType || 'sexage',
+                sampleType: config.initialSampleType || 'feather',
+                quantity: Math.max(1, Number(config.initialQuantity || 1)),
+                deliveryType: config.initialDelivery || 'courier',
+                notes: config.initialNotes || '',
+                previewUrl: '',
+                imageFileName: '',
+                imageAnalysis: {
+                    dimensions: '-',
+                    brightness: 0,
+                    sharpnessLabel: '-',
+                    verdictOk: true,
+                    verdictLabel: '-',
+                    advice: ''
+                },
+                chatDraft: '',
+                chatLoading: false,
+                chatMessages: [
+                    { role: 'assistant', text: 'Posez-moi une question sur une espèce, le protocole de prélèvement, les tarifs ou le suivi de vos analyses.' }
+                ],
+
+                get selectedSpeciesObj() {
+                    return this.speciesList.find(s => s.id === String(this.speciesId)) || null;
+                },
+                get selectedSpeciesPrimer() {
+                    return this.selectedSpeciesObj ? this.selectedSpeciesObj.primer : '';
+                },
+                get displaySpeciesName() {
+                    if (this.speciesId === 'autre') return this.customSpeciesName.trim() || 'Autre espèce';
+                    return this.selectedSpeciesObj ? this.selectedSpeciesObj.name : 'Non sélectionnée';
+                },
+                get analysisLabel() {
+                    return {
+                        sexage: 'Sexage ADN (PCR)',
+                        pathogens: 'Bilan Pathogènes (PCR)',
+                        parentage: 'Test de Parenté'
+                    }[this.analysisType] || 'Sexage ADN';
+                },
+                get sampleTypeLabel() {
+                    return {
+                        feather: 'Plume',
+                        blood: 'Sang',
+                        eggshell: 'Coquille'
+                    }[this.sampleType] || 'Plume';
+                },
+                get sampleHint() {
+                    return {
+                        feather: '3 à 4 plumes pectorales arrachées avec bulbe intact.',
+                        blood: '1 à 2 gouttes séchées 10 min sur papier buvard / FTA.',
+                        eggshell: 'Fragment sec contenant la membrane interne après éclosion.'
+                    }[this.sampleType] || '';
+                },
+                get unitPrice() {
+                    return this.unitPrices[this.analysisType] || 1500;
+                },
+                get formattedTotal() {
+                    const qty = Math.max(1, Number(this.quantity) || 1);
+                    return (this.unitPrice * qty).toLocaleString('fr-FR');
+                },
+
+                validateStep1() {
+                    if (!this.speciesId) {
+                        this.stepError = 'Veuillez sélectionner une espèce avant de continuer.';
+                        return false;
+                    }
+                    if (this.speciesId === 'autre' && !this.customSpeciesName.trim()) {
+                        this.stepError = 'Veuillez saisir le nom de l\'espèce non listée.';
+                        return false;
+                    }
+                    if (!this.quantity || Number(this.quantity) < 1) {
+                        this.stepError = 'La quantité doit être d\'au moins 1 unité.';
+                        return false;
+                    }
+                    this.stepError = '';
+                    return true;
+                },
+                goToStep2() {
+                    if (this.validateStep1()) {
+                        this.step = 2;
+                    }
+                },
+
+                analyzeImage(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    this.imageFileName = file.name;
+                    if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+                    this.previewUrl = URL.createObjectURL(file);
+
+                    const img = new Image();
+                    img.onload = () => {
+                        const w = img.naturalWidth;
+                        const h = img.naturalHeight;
+                        const sampleW = 160;
+                        const sampleH = Math.max(80, Math.round((h / w) * sampleW));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = sampleW;
+                        canvas.height = sampleH;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, sampleW, sampleH);
+                        const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+
+                        let lumSum = 0;
+                        const grays = new Float32Array(sampleW * sampleH);
+                        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+                            const g = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                            grays[p] = g;
+                            lumSum += g;
+                        }
+                        const avgLum = lumSum / grays.length;
+                        const brightnessPct = Math.round((avgLum / 255) * 100);
+
+                        // Edge gradient energy for sharpness estimation
+                        let edgeSum = 0;
+                        for (let y = 1; y < sampleH - 1; y++) {
+                            for (let x = 1; x < sampleW - 1; x++) {
+                                const idx = y * sampleW + x;
+                                const dx = Math.abs(grays[idx + 1] - grays[idx - 1]);
+                                const dy = Math.abs(grays[idx + sampleW] - grays[idx - sampleW]);
+                                edgeSum += dx + dy;
+                            }
+                        }
+                        const avgEdge = edgeSum / ((sampleW - 2) * (sampleH - 2));
+                        const sharpOk = avgEdge >= 16;
+                        const resOk = w >= 400 && h >= 400;
+                        const lightOk = brightnessPct >= 20 && brightnessPct <= 90;
+                        const ok = sharpOk && resOk && lightOk;
+
+                        let advice = 'Cliché net et bien exposé : le biologiste pourra vérifier la viabilité du support dès réception.';
+                        if (!resOk) advice = 'Résolution faible (< 400 px). Rapprochez l\'appareil pour mieux distinguer le bulbe ou la membrane.';
+                        else if (!lightOk) advice = brightnessPct < 20 ? 'Image trop sombre : utilisez une lumière naturelle indirecte.' : 'Image surexposée : évitez le flash direct sur le sachet.';
+                        else if (!sharpOk) advice = 'Image légèrement floue : stabilisez le téléphone et faites la mise au point sur le prélèvement.';
+
+                        this.imageAnalysis = {
+                            dimensions: w + '×' + h,
+                            brightness: brightnessPct,
+                            sharpnessLabel: avgEdge >= 28 ? 'Haute' : (sharpOk ? 'Correcte' : 'Faible'),
+                            verdictOk: ok,
+                            verdictLabel: ok ? 'Cliché conforme' : 'À améliorer',
+                            advice
+                        };
+                    };
+                    img.src = this.previewUrl;
+                },
+
+                async sendQuestion() {
+                    const q = this.chatDraft.trim();
+                    if (!q || this.chatLoading) return;
+                    this.chatMessages.push({ role: 'user', text: q });
+                    this.chatDraft = '';
+                    this.chatLoading = true;
+                    try {
+                        const res = await fetch(config.assistantUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': config.csrfToken
+                            },
+                            body: JSON.stringify({ question: q })
+                        });
+                        const data = await res.json();
+                        this.chatMessages.push({
+                            role: 'assistant',
+                            text: data.reply || 'Réponse indisponible pour le moment.'
+                        });
+                    } catch (e) {
+                        this.chatMessages.push({
+                            role: 'assistant',
+                            text: 'Erreur de connexion au serveur. Réessayez dans un instant.'
+                        });
+                    } finally {
+                        this.chatLoading = false;
+                        this.$nextTick(() => {
+                            if (this.$refs.chatScroll) {
+                                this.$refs.chatScroll.scrollTop = this.$refs.chatScroll.scrollHeight;
+                            }
+                        });
+                    }
+                }
+            };
+        }
+    </script>
 </x-app-layout>

@@ -85,7 +85,7 @@
 
                         <!-- Protection Image Card -->
                         <div class="relative rounded-[2.5rem] overflow-hidden border border-slate-800 shadow-2xl group min-h-[360px]">
-                            <img src="https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=800&q=80" alt="Protection Échantillon" class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-110 transition duration-700 opacity-60">
+                            <img src="{{ asset('images/how_it_works.png') }}" alt="Protection Échantillon" class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-110 transition duration-700 opacity-60">
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
                             
                             <div class="absolute inset-0 p-8 flex flex-col justify-end">
@@ -106,7 +106,7 @@
                             
                             <div class="text-slate-400 text-sm leading-relaxed font-medium space-y-4 mb-10 max-w-3xl">
                                 <p>Envoyez votre colis via un transporteur ou déposez-le directement dans notre centre en Algérie. Les analyses (Sexage, Pathogènes ou Génotypage) sont lancées dès réception.</p>
-                                <p>Assurez-vous de bien identifier chaque support biologique sur les sachets zip. Les délais moyens de nos diagnostics certifiés sont de <strong class="text-white font-bold">24h à 72h avec une précision de 95%</strong>.</p>
+                                <p>Assurez-vous de bien identifier chaque support biologique sur les sachets zip. Les délais moyens de nos diagnostics certifiés sont de <strong class="text-white font-bold">24h à 72h avec une précision de 99,9%</strong>.</p>
                             </div>
 
                             <div class="grid gap-6 sm:grid-cols-2">
@@ -153,41 +153,36 @@
                 <!-- AI Setup & Support Right Sidebar -->
                 <div class="space-y-8" x-data="{
                         draft: '',
+                        loading: false,
                         messages: [
-                            { id: 1, role: 'assistant', text: 'Bienvenue sur le support GenDer Lab. Une question sur vos prélèvements (Plume, Sang, Coquille) ?' },
-                            { id: 2, role: 'user', text: 'Puis-je utiliser une plume tombée pour le sexage ?' },
-                            { id: 3, role: 'assistant', text: 'Non, il faut arracher 3 à 5 plumes au niveau du bréchet ou du dos pour que le bulbe (l\'ADN) soit exploitable et ainsi garantir nos 99.9% de précision.' }
+                            { id: 1, role: 'assistant', text: 'Bienvenue sur le support GenDer Lab. Posez une question sur une espèce, le prélèvement (Plume, Sang, Coquille), les tarifs ou vos analyses en cours.' }
                         ],
-                        send() {
-                            if (!this.draft.trim()) return;
-                            this.messages.push({ id: Date.now(), role: 'user', text: this.draft });
-                            const question = this.draft;
+                        async send() {
+                            const question = this.draft.trim();
+                            if (!question || this.loading) return;
+                            this.messages.push({ id: Date.now(), role: 'user', text: question });
                             this.draft = '';
-                            const answer = this.createAnswer(question);
-                            setTimeout(() => {
-                                this.messages.push({ id: Date.now() + 1, role: 'assistant', text: answer });
+                            this.loading = true;
+                            try {
+                                const res = await fetch('{{ route('client.assistant') }}', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                    },
+                                    body: JSON.stringify({ question })
+                                });
+                                const data = await res.json();
+                                this.messages.push({ id: Date.now() + 1, role: 'assistant', text: data.reply || 'Réponse indisponible.' });
+                            } catch (e) {
+                                this.messages.push({ id: Date.now() + 1, role: 'assistant', text: 'Erreur réseau lors de la connexion au serveur.' });
+                            } finally {
+                                this.loading = false;
                                 this.$nextTick(() => {
                                     this.$refs.messages.scrollTop = this.$refs.messages.scrollHeight;
                                 });
-                            }, 550);
-                        },
-                        createAnswer(question) {
-                            const q = question.toLowerCase();
-                            
-                            if (q.includes('bonjour') || q.includes('salut') || q.includes('hello')) return 'Bonjour ! Comment puis-je vous guider dans vos prélèvements génétiques aujourd\'hui ?';
-                            if (q.includes('merci')) return 'Avec plaisir ! N\'hésitez pas si vous avez d\'autres questions pour garantir des analyses parfaites.';
-                            if (q.includes('prix') || q.includes('tarif') || q.includes('combien')) return 'Nos tarifs sont très compétitifs. Pour le sexage ou les dépistages de pathogènes, veuillez consulter les offres détaillées dans votre tableau de bord.';
-                            if (q.includes('sang') || q.includes('ongle')) return 'Pour le prélèvement sanguin : coupez légèrement l\'extrémité d\'un ongle et déposez 1 à 2 gouttes sur du papier buvard propre. Laissez sécher à l\'air libre.';
-                            if (q.includes('coquille') || q.includes('oeuf')) return 'Pour une coquille : assurez-vous de bien prélever la membrane interne (la fine pellicule) car c\'est elle qui contient l\'ADN, et laissez-la sécher avant l\'envoi.';
-                            if (q.includes('plume')) return 'Pour les plumes : arrachez 3 à 5 plumes moyennes (ventre, bréchet ou dos). Les plumes muées ou tombées au fond de la cage ne contiennent pas assez d\'ADN au niveau du bulbe.';
-                            if (q.includes('délai') || q.includes('temps') || q.includes('jour')) return 'Notre processus 100% local en Algérie permet de délivrer vos résultats en 24h à 72h maximum dès réception de votre enveloppe.';
-                            if (q.includes('pathogène') || q.includes('maladie') || q.includes('virus')) return 'Nous dépistons les principaux pathogènes (PBFD, Chlamydia, Polyomavirus, etc.). Mettez chaque oiseau dans un sachet zip séparé pour éviter les contaminations croisées.';
-                            if (q.includes('espèce') || q.includes('oiseau') || q.includes('type') || q.includes('perroquet')) return 'Nous traitons quasiment toutes les espèces : perroquets, canaris, chardonnerets, rapaces et pigeons. L\'ADN est universel !';
-                            if (q.includes('adresse') || q.includes('envoyer') || q.includes('poste') || q.includes('yalidine')) return 'Déposez votre échantillon à l\'adresse de notre laboratoire traitant (indiquée sur l\'étiquette générée lors de la soumission de la commande) via votre transporteur favori.';
-                            if (q.includes('erreur') || q.includes('raté') || q.includes('échec') || q.includes('mauvais')) return 'En cas d\'échantillon inexploitable, notre équipe d\'extraction vous contactera immédiatement via la plateforme pour vous accompagner dans un nouveau prélèvement.';
-                            if (q.includes('précis') || q.includes('fiable') || q.includes('sûr')) return 'Nos équipements PCR garantissent une précision de 99.9% avec délivrance d\'un certificat d\'analyse anti-falsifiable (QR code).';
-                            
-                            return 'Je vous remercie pour votre question. Pour plus de détails, veillez toujours à ce que vos échantillons soient secs, propres et identifiés avec leur QR code GenDer Lab.';
+                            }
                         }
                     }">
                     

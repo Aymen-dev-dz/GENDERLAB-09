@@ -21,9 +21,15 @@
                         <x-nav-link :href="route('admin.index')" :active="request()->routeIs('admin.index')" class="text-sm font-bold uppercase tracking-widest text-slate-500 hover:text-indigo-600 transition">
                             Admin
                         </x-nav-link>
+                        <x-nav-link :href="route('lab.samples')" :active="request()->routeIs('lab.samples')" class="text-sm font-bold uppercase tracking-widest text-slate-500 hover:text-indigo-600 transition">
+                            Laboratoire
+                        </x-nav-link>
                     @elseif(Auth::user()->role === 'biologist')
                         <x-nav-link :href="route('lab.samples')" :active="request()->routeIs('lab.samples')" class="text-sm font-bold uppercase tracking-widest text-slate-500 hover:text-indigo-600 transition">
                             Laboratoire
+                        </x-nav-link>
+                        <x-nav-link :href="route('lab.scan')" :active="request()->routeIs('lab.scan')" class="text-sm font-bold uppercase tracking-widest text-slate-500 hover:text-indigo-600 transition">
+                            Scanner QR
                         </x-nav-link>
                     @elseif(Auth::user()->role === 'client')
                         <x-nav-link :href="route('client.submit')" :active="request()->routeIs('client.submit')" class="text-sm font-bold uppercase tracking-widest text-slate-500 hover:text-indigo-600 transition">

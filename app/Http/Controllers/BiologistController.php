@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Sample;
 use App\Models\Result;
+use App\Models\Sample;
+use App\Services\CertificatePdfService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
@@ -13,21 +14,21 @@ class BiologistController extends Controller
     public function index(Request $request)
     {
         $status = $request->query('status');
-        $query = Sample::with(['species', 'user']);
-        
-        if ($status) {
+        $query = Sample::with(['species', 'user', 'result']);
+
+        if ($status && in_array($status, ['Pending', 'Received', 'Processing', 'Completed'], true)) {
             $query->where('status', $status);
         }
-        
+
         $samples = $query->orderBy('created_at', 'desc')->get();
-        
-        $all_samples = Sample::all();
+
+        $allSamples = Sample::all();
         $stats = [
-            'total' => $all_samples->count(),
-            'pending' => $all_samples->where('status', 'Pending')->count(),
-            'received' => $all_samples->where('status', 'Received')->count(),
-            'processing' => $all_samples->where('status', 'Processing')->count(),
-            'completed' => $all_samples->where('status', 'Completed')->count(),
+            'total' => $allSamples->count(),
+            'pending' => $allSamples->where('status', 'Pending')->count(),
+            'received' => $allSamples->where('status', 'Received')->count(),
+            'processing' => $allSamples->where('status', 'Processing')->count(),
+            'completed' => $allSamples->where('status', 'Completed')->count(),
         ];
 
         return view('lab.samples', compact('samples', 'stats'));
@@ -35,21 +36,49 @@ class BiologistController extends Controller
 
     public function scanQr(Request $request)
     {
-        // If a code is submitted manually or via a scanner
-        $code = $request->input('qr_code');
-        if ($code) {
-            $sample = Sample::where('qr_code', $code)->first();
-            if ($sample) {
-                return redirect()->route('lab.sample.show', $sample->id)->with('success', 'Échantillon localisé via QR Code.');
+        $rawInput = trim((string) $request->input('qr_code', ''));
+
+        if ($rawInput !== '') {
+            // Support scanning full /verify/{code} URLs, #ID, full UUID, or 8-char QR prefix
+            $code = $rawInput;
+            if (preg_match('#/verify/([^/?\#]+)#i', $rawInput, $matches)) {
+                $code = $matches[1];
             }
-            return back()->with('error', 'Aucun échantillon trouvé avec ce QR Code ('.$code.').');
+            $codeClean = ltrim(trim($code), '#');
+
+            $sample = Sample::where('qr_code', $codeClean)->first();
+
+            if (!$sample && strlen($codeClean) >= 4) {
+                $sample = Sample::where('qr_code', 'like', $codeClean . '%')->first();
+            }
+
+            if (!$sample && ctype_digit($codeClean)) {
+                $sample = Sample::find((int) $codeClean);
+            }
+
+            if ($sample) {
+                return redirect()
+                    ->route('lab.sample.show', $sample->id)
+                    ->with('success', 'Échantillon #' . $sample->id . ' localisé via QR BioTag.');
+            }
+
+            return back()
+                ->withInput()
+                ->with('error', 'Aucun échantillon trouvé pour le code « ' . $rawInput . ' ».');
         }
-        return view('lab.scan');
+
+        $recentQueue = Sample::with(['species', 'user'])
+            ->whereIn('status', ['Pending', 'Received', 'Processing'])
+            ->latest()
+            ->take(6)
+            ->get();
+
+        return view('lab.scan', compact('recentQueue'));
     }
 
     public function showSample($id)
     {
-        $sample = Sample::with(['species', 'user', 'result'])->findOrFail($id);
+        $sample = Sample::with(['species', 'user', 'result.biologist'])->findOrFail($id);
         return view('lab.sample_show', compact('sample'));
     }
 
@@ -58,8 +87,15 @@ class BiologistController extends Controller
         $request->validate(['status' => 'required|in:Pending,Received,Processing,Completed']);
         $sample = Sample::findOrFail($id);
         $sample->update(['status' => $request->status]);
-        
-        return back()->with('success', 'Statut mis à jour avec succès.');
+
+        $labels = [
+            'Pending' => 'En attente',
+            'Received' => 'Réceptionné',
+            'Processing' => 'En cours PCR',
+            'Completed' => 'Terminé',
+        ];
+
+        return back()->with('success', 'Statut de l\'échantillon #' . $sample->id . ' mis à jour : ' . ($labels[$request->status] ?? $request->status) . '.');
     }
 
     public function submitAnalysis(Request $request, $id)
@@ -67,14 +103,14 @@ class BiologistController extends Controller
         $gelImageRules = ['nullable', 'file', 'max:5120'];
 
         if (extension_loaded('fileinfo')) {
-            $gelImageRules[] = 'mimes:jpg,jpeg,png,gif,tiff';
+            $gelImageRules[] = 'mimes:jpg,jpeg,png,gif,webp,tiff';
         } else {
             $gelImageRules[] = function ($attribute, $value, $fail) {
-                $allowed = ['jpg', 'jpeg', 'png', 'gif', 'tiff'];
+                $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'tiff'];
                 $extension = strtolower($value->getClientOriginalExtension());
 
                 if (!in_array($extension, $allowed, true)) {
-                    $fail('Le fichier doit être une image valide de type JPG, JPEG, PNG, GIF ou TIFF.');
+                    $fail('Le fichier doit être une image valide de type JPG, JPEG, PNG, WEBP, GIF ou TIFF.');
                 }
             };
         }
@@ -83,18 +119,17 @@ class BiologistController extends Controller
             'sex_result' => 'required|in:Male,Female,Inconclusive',
             'confidence_score' => 'required|integer|min:0|max:100',
             'quality_check' => 'required|in:Good,Bad',
-            'comment' => 'nullable|string',
-            'gel_image' => $gelImageRules
+            'comment' => 'nullable|string|max:2000',
+            'gel_image' => $gelImageRules,
         ]);
 
         $sample = Sample::findOrFail($id);
-        
         $gelImagePath = optional($sample->result)->gel_image_path;
 
         if ($request->hasFile('gel_image') && $request->file('gel_image')->isValid()) {
-            // Delete old if exists
             if ($gelImagePath) {
                 Storage::disk('public')->delete($gelImagePath);
+                @unlink(public_path('storage/' . $gelImagePath));
             }
 
             $gelImage = $request->file('gel_image');
@@ -108,9 +143,17 @@ class BiologistController extends Controller
 
             $gelImage->move($targetDir, $filename);
             $gelImagePath = 'gels/' . $filename;
+
+            if (!is_link(public_path('storage'))) {
+                $publicDir = public_path('storage/gels');
+                if (!file_exists($publicDir)) {
+                    mkdir($publicDir, 0755, true);
+                }
+                @copy($targetDir . DIRECTORY_SEPARATOR . $filename, $publicDir . DIRECTORY_SEPARATOR . $filename);
+            }
         }
-        
-        $result = Result::updateOrCreate(
+
+        Result::updateOrCreate(
             ['sample_id' => $sample->id],
             [
                 'biologist_id' => Auth::id(),
@@ -119,7 +162,7 @@ class BiologistController extends Controller
                 'quality_check' => $request->quality_check,
                 'comment' => $request->comment,
                 'gel_image_path' => $gelImagePath,
-                'status' => 'validated'
+                'status' => 'validated',
             ]
         );
 
@@ -128,6 +171,22 @@ class BiologistController extends Controller
             'payment_required' => false,
         ]);
 
-        return back()->with('success', 'Analyse sauvegardée. L\'échantillon est marqué comme complété.');
+        return back()->with('success', 'Analyse signée et enregistrée. L\'échantillon #' . $sample->id . ' est marqué comme terminé.');
+    }
+
+    public function downloadCertificate($id, CertificatePdfService $pdf)
+    {
+        $sample = Sample::with(['species', 'user', 'result.biologist'])->findOrFail($id);
+
+        if ($sample->status !== 'Completed' || !$sample->result) {
+            abort(403, 'Le certificat n\'est disponible qu\'après validation de l\'analyse.');
+        }
+
+        $filename = 'Certificat_GenDerLab_' . $sample->id . '.pdf';
+
+        return response($pdf->build($sample), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
     }
 }

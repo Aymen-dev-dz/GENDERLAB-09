@@ -6,5 +6,8 @@ vendor
 public/build
 public/hot
 storage
+netlify-dist
+temp_*.php
+composer-setup.php
 .DS_Store
 .git

@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -20,11 +20,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $rootUrl = config('app.url');
+
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
-            URL::forceRootUrl(config('app.url', 'https://genderlab01.onrender.com'));
-        } elseif (config('app.url')) {
-            URL::forceRootUrl(config('app.url'));
+            if ((!$rootUrl || str_contains($rootUrl, '127.0.0.1') || str_contains($rootUrl, 'localhost')) && env('RENDER_EXTERNAL_URL')) {
+                $rootUrl = env('RENDER_EXTERNAL_URL');
+            }
+        }
+
+        if ($rootUrl) {
+            URL::forceRootUrl($rootUrl);
         }
     }
 }

@@ -2,42 +2,45 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\Species;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Seed the application's database idempotently.
      */
     public function run(): void
     {
-        // Users
-        User::factory()->create([
-            'name' => 'Admin User',
-            'email' => 'admin@admin.com',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'admin@admin.com'],
+            [
+                'name' => 'Admin User',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Biologist User',
-            'email' => 'biologist@admin.com',
-            'password' => Hash::make('password'),
-            'role' => 'biologist',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'biologist@admin.com'],
+            [
+                'name' => 'Biologist User',
+                'password' => Hash::make('password'),
+                'role' => 'biologist',
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Client Breeder',
-            'email' => 'client@client.com',
-            'password' => Hash::make('password'),
-            'role' => 'client',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'client@client.com'],
+            [
+                'name' => 'Client Breeder',
+                'password' => Hash::make('password'),
+                'role' => 'client',
+            ]
+        );
 
-        // Species
         $species = [
             ['name' => 'Ara ararauna', 'family' => 'Psittaculidae', 'description' => 'Blue-and-yellow macaw', 'primer_set' => 'AMORCE-PSITT-A1', 'is_local' => false],
             ['name' => 'Agapornis roseicollis', 'family' => 'Psittaculidae', 'description' => 'Rosy-faced lovebird', 'primer_set' => 'AMORCE-PSITT-A2', 'is_local' => false],
@@ -46,7 +49,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($species as $sp) {
-            Species::create($sp);
+            Species::firstOrCreate(['name' => $sp['name']], $sp);
         }
     }
 }

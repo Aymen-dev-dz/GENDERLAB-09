@@ -1,208 +1,378 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-outfit font-black text-3xl text-white leading-tight">
-            {{ __('Panneau d\'Administration Avancé') }}
-        </h2>
-        <p class="text-white/60 text-sm mt-1">Supervision globale, métriques de la plateforme et gestion des utilisateurs.</p>
-    </x-slot>    <div class="py-12 bg-slate-50 min-h-screen">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-10">
-            
-            <!-- Strategic Overview -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <!-- Revenue Command -->
-                <div class="bg-slate-900 overflow-hidden shadow-2xl shadow-indigo-900/20 sm:rounded-[2.5rem] p-8 text-white relative group border border-white/5">
-                    <div class="absolute right-0 top-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl group-hover:bg-indigo-500/20 transition duration-700"></div>
-                    <div class="relative z-10">
-                        <div class="flex items-center justify-between mb-6">
-                            <div class="p-3 bg-white/5 rounded-2xl border border-white/5">
-                                <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            </div>
-                            <span class="text-emerald-400 font-black text-[10px] bg-emerald-400/10 border border-emerald-400/20 px-3 py-1 rounded-full uppercase tracking-widest">+{{ $stats['growth'] }}%</span>
-                        </div>
-                        <p class="mb-1 text-[10px] font-black text-white/40 uppercase tracking-[0.2em]">Flux Financier Brut</p>
-                        <p class="text-4xl font-black font-outfit tracking-tight">{{ number_format($stats['revenue'], 2) }} DZD</p>
-                    </div>
-                </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="font-outfit font-black text-3xl text-white leading-tight">
+                    {{ __('Administration GenDer Lab') }}
+                </h2>
+                <p class="text-slate-300 text-sm mt-1">Pilotage financier réel, gestion des rôles, contrôle des accès et catalogue d'espèces.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 self-start">
+                <a href="{{ route('admin.export') }}"
+                   class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/15 font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-xl transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Exporter CSV
+                </a>
+                <a href="{{ route('lab.samples') }}"
+                   class="inline-flex items-center gap-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs uppercase tracking-wider px-5 py-3 rounded-xl shadow-lg transition">
+                    Accéder au Laboratoire
+                </a>
+            </div>
+        </div>
+    </x-slot>
 
-                @foreach([
-                    ['label' => 'Base Utilisateurs', 'val' => $stats['users'], 'color' => 'blue', 'icon' => 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z'],
-                    ['label' => 'Analyses ADN', 'val' => $stats['samples'], 'color' => 'indigo', 'icon' => 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'],
-                    ['label' => 'Taxonomie Bio', 'val' => $stats['species'], 'color' => 'bio', 'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z']
-                ] as $item)
-                <div class="bg-white overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 sm:rounded-[2.5rem] border border-slate-100 p-8 flex flex-col justify-end relative group">
-                    <div class="absolute right-6 top-6">
-                        <div class="bg-{{$item['color']}}-50 p-3 rounded-2xl text-{{$item['color']}}-600">
-                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}"></path></svg>
-                        </div>
+    <div class="py-10 bg-slate-50 min-h-screen" x-data="{ sampleQuery: '', statusFilter: '', showNewUser: false }">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+
+            @if(session('success'))
+                <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 px-6 py-4 rounded-2xl shadow-sm flex items-center gap-3">
+                    <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="font-bold text-sm">{{ session('success') }}</span>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="bg-rose-50 border border-rose-200 text-rose-900 px-6 py-4 rounded-2xl shadow-sm font-bold text-sm">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="bg-rose-50 border border-rose-200 text-rose-900 px-6 py-4 rounded-2xl shadow-sm text-sm">
+                    <ul class="list-disc list-inside space-y-1">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <!-- Real Strategic KPIs (4 columns on md+, static Tailwind classes for JIT safety) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 tabular-nums">
+                <!-- Real Paid Revenue -->
+                <div class="bg-slate-900 rounded-3xl p-5 text-white shadow-xl border border-slate-800 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Recettes encaissées</span>
+                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full {{ $stats['growth'] >= 0 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30' }}">
+                            {{ $stats['growth'] >= 0 ? '+' : '' }}{{ $stats['growth'] }}% (30j)
+                        </span>
                     </div>
                     <div>
-                        <p class="mb-1 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{{ $item['label'] }}</p>
-                        <p class="text-4xl font-black font-outfit text-slate-900 tracking-tight">{{ $item['val'] }}</p>
+                        <div class="text-3xl font-black font-outfit text-white">{{ number_format($stats['revenue'], 0, ',', ' ') }} <span class="text-base text-cyan-300">DA</span></div>
+                        <div class="text-xs text-slate-400 mt-1">À encaisser : <strong class="text-amber-300">{{ number_format($stats['revenue_pending'], 0, ',', ' ') }} DA</strong></div>
                     </div>
                 </div>
+
+                @php
+                    $kpis = [
+                        ['label' => 'Utilisateurs', 'val' => $stats['users'], 'sub' => 'Comptes enregistrés', 'box' => 'bg-blue-50 text-blue-600', 'icon' => 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z'],
+                        ['label' => 'Analyses ADN', 'val' => $stats['samples'], 'sub' => $stats['last30'] . ' sur les 30 derniers j.', 'box' => 'bg-indigo-50 text-indigo-600', 'icon' => 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'],
+                        ['label' => 'Espèces indexées', 'val' => $stats['species'], 'sub' => 'Catalogue moléculaire', 'box' => 'bg-emerald-50 text-emerald-600', 'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
+                    ];
+                @endphp
+                @foreach($kpis as $kpi)
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate">{{ $kpi['label'] }}</span>
+                            <div class="{{ $kpi['box'] }} p-2.5 rounded-xl shrink-0">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $kpi['icon'] }}"/></svg>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-black font-outfit text-slate-900">{{ $kpi['val'] }}</div>
+                            <div class="text-xs text-slate-500 mt-1">{{ $kpi['sub'] }}</div>
+                        </div>
+                    </div>
                 @endforeach
             </div>
 
-            <!-- Distribution Matrix -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <!-- Interactive Distribution Matrix -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 tabular-nums">
                 @foreach([
-                    ['label' => 'En attente', 'count' => $status_dist['pending'], 'color' => 'slate'],
-                    ['label' => 'Réceptionnés', 'count' => $status_dist['received'], 'color' => 'blue'],
-                    ['label' => 'PCR / Séquence', 'count' => $status_dist['processing'], 'color' => 'amber'],
-                    ['label' => 'Certifiés', 'count' => $status_dist['completed'], 'color' => 'emerald']
-                ] as $item)
-                <div class="bg-white rounded-3xl border border-slate-100 p-6 flex flex-col gap-2 shadow-sm hover:shadow-lg transition cursor-help">
-                    <div class="flex justify-between items-center">
-                        <p class="text-[9px] font-black uppercase tracking-[0.15em] text-slate-400">{{ $item['label'] }}</p>
-                        <div class="w-1.5 h-1.5 rounded-full bg-{{ $item['color'] }}-400 animate-pulse"></div>
-                    </div>
-                    <p class="text-2xl font-black text-slate-900 font-outfit">{{ $item['count'] }} <span class="text-xs font-bold text-slate-300 ml-1">unités</span></p>
-                </div>
+                    ['key' => 'Pending', 'label' => 'En attente', 'count' => $status_dist['pending'], 'dot' => 'bg-slate-400'],
+                    ['key' => 'Received', 'label' => 'Réceptionnés', 'count' => $status_dist['received'], 'dot' => 'bg-blue-500'],
+                    ['key' => 'Processing', 'label' => 'En PCR', 'count' => $status_dist['processing'], 'dot' => 'bg-amber-500'],
+                    ['key' => 'Completed', 'label' => 'Certifiés', 'count' => $status_dist['completed'], 'dot' => 'bg-emerald-500'],
+                ] as $st)
+                    <button type="button"
+                            @click="statusFilter = (statusFilter === '{{ $st['key'] }}' ? '' : '{{ $st['key'] }}')"
+                            :class="statusFilter === '{{ $st['key'] }}' ? 'ring-2 ring-indigo-600 border-indigo-300 bg-indigo-50/40' : 'border-slate-200/80 bg-white'"
+                            class="rounded-2xl border p-4 text-left shadow-sm hover:shadow transition cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ $st['label'] }}</span>
+                            <span class="w-2 h-2 rounded-full {{ $st['dot'] }}"></span>
+                        </div>
+                        <div class="text-2xl font-black font-outfit text-slate-900 mt-1">{{ $st['count'] }}</div>
+                    </button>
                 @endforeach
             </div>
 
-            <!-- Detailed Activity Monitoring -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 pb-12">
-                <!-- Recent Users Monitor -->
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-[3rem] border border-slate-100 relative">
-                    <div class="p-10 border-b border-slate-50 flex justify-between items-center bg-slate-50/30">
-                        <div class="flex items-center gap-4">
-                            <div class="bg-blue-600 p-3 rounded-2xl text-white shadow-lg shadow-blue-600/20">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                            </div>
-                            <h3 class="font-black font-outfit text-xl text-slate-900 uppercase italic tracking-tight">Ecosystem <span class="text-blue-600">Dynamics</span></h3>
-                        </div>
+            <!-- Samples, Payments & Client Access Management -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="p-6 sm:p-8 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-outfit font-black text-xl text-slate-900">Échantillons, Paiements &amp; Accès Certificats</h3>
+                        <p class="text-xs text-slate-500 mt-1">Contrôle réel des encaissements (DA), déblocage des rapports clients, vérification QR et suppression.</p>
                     </div>
-                    <div class="p-4">
-                        <ul class="space-y-2">
-                            @foreach($recent_users as $u)
-                            <li class="p-6 rounded-[2rem] flex justify-between items-center hover:bg-slate-50 transition group">
-                                <div class="flex items-center gap-5">
-                                    <div class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-900 text-xl border-4 border-white shadow-sm transition group-hover:scale-105">
-                                        {{ substr($u->name, 0, 1) }}
-                                    </div>
-                                    <div>
-                                        <p class="text-sm font-black text-slate-900 uppercase tracking-tight">{{ $u->name }}</p>
-                                        <p class="text-[11px] font-bold text-slate-400 lowercase">{{ $u->email }}</p>
-                                    </div>
-                                </div>
-                                <div>
-                                    @php
-                                        $rCol = 'slate';
-                                        if($u->role == 'admin') $rCol = 'indigo';
-                                        if($u->role == 'biologist') $rCol = 'bio';
-                                    @endphp
-                                    <span class="px-5 py-2 inline-flex text-[10px] font-black rounded-xl bg-{{$rCol}}-50 text-{{$rCol}}-600 uppercase tracking-widest border border-{{$rCol}}-100">
-                                        {{ $u->role }}
-                                    </span>
-                                </div>
-                            </li>
-                            @endforeach
-                        </ul>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label for="adminSampleSearch" class="sr-only">Rechercher un dossier</label>
+                        <input id="adminSampleSearch" type="search" x-model="sampleQuery" placeholder="Rechercher #ID, client, espèce, QR..."
+                               class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 w-64 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
+                        <button x-show="statusFilter || sampleQuery" x-cloak type="button" @click="statusFilter = ''; sampleQuery = ''"
+                                class="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">
+                            Réinitialiser
+                        </button>
                     </div>
                 </div>
 
-                <!-- Laboratory Telemetry -->
-                <div class="bg-indigo-950 overflow-hidden shadow-2xl shadow-indigo-900/40 sm:rounded-[3rem] border border-white/5 relative">
-                    <div class="absolute inset-0 bg-gradient-to-br from-indigo-900/30 to-transparent"></div>
-                    <div class="p-10 border-b border-white/5 flex justify-between items-center relative z-10">
-                        <div class="flex items-center gap-4">
-                            <div class="bg-indigo-500 p-3 rounded-2xl text-white shadow-lg shadow-indigo-500/30">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
-                            </div>
-                            <h3 class="font-black font-outfit text-xl text-white uppercase italic tracking-tight">DNA <span class="text-indigo-400">Throughput</span></h3>
-                        </div>
-                    </div>
-                    <div class="p-4 relative z-10">
-                        <ul class="space-y-2">
-                            @foreach($recent_samples as $s)
-                            <li class="p-6 rounded-[2rem] flex justify-between items-center hover:bg-white/5 transition group">
-                                <div class="flex items-center gap-5">
-                                    <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center font-mono font-black text-indigo-100 text-[10px] tracking-tighter">
-                                        #{{ substr($s->qr_code, 0, 4) }}
-                                    </div>
-                                    <div>
-                                        <p class="text-sm font-black text-white uppercase tracking-tight">{{ $s->user->name }}</p>
-                                        <p class="text-[11px] font-bold text-indigo-300 italic">{{ $s->species->name }}</p>
-                                    </div>
-                                </div>
-                                <div>
-                                    @php
-                                        $color = 'slate';
-                                        if($s->status == 'Received') $color = 'blue';
-                                        if($s->status == 'Processing') $color = 'amber';
-                                        if($s->status == 'Completed') $color = 'emerald';
-                                    @endphp
-                                    <span class="px-5 py-2 inline-flex text-[10px] font-black rounded-xl bg-{{ $color }}-500/10 text-{{ $color }}-300 border border-{{ $color }}-500/20 uppercase tracking-widest">
-                                        {{ $s->status }}
-                                    </span>
-                                </div>
-                            </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Client Access Control -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-[3rem] border border-slate-100">
-                <div class="p-10 border-b border-slate-50 flex justify-between items-center bg-slate-50/30">
-                    <div class="flex items-center gap-4">
-                        <div class="bg-emerald-600 p-3 rounded-2xl text-white shadow-lg shadow-emerald-600/20">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 01-6 0 3 3 0 016 0zm-8 8a8 8 0 0116 0H7z"></path></svg>
-                        </div>
-                        <h3 class="font-black font-outfit text-xl text-slate-900 uppercase italic tracking-tight">Gestion de l’accès client</h3>
-                    </div>
-                </div>
-                <div class="p-6">
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-slate-200">
-                            <thead class="bg-slate-50">
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-black uppercase tracking-wider text-slate-400">Échantillon</th>
-                                    <th class="px-6 py-3 text-left text-xs font-black uppercase tracking-wider text-slate-400">Client</th>
-                                    <th class="px-6 py-3 text-left text-xs font-black uppercase tracking-wider text-slate-400">Statut</th>
-                                    <th class="px-6 py-3 text-left text-xs font-black uppercase tracking-wider text-slate-400">Accès</th>
-                                    <th class="px-6 py-3 text-right text-xs font-black uppercase tracking-wider text-slate-400">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-slate-100">
-                                @foreach($recent_samples as $s)
-                                <tr>
-                                    <td class="px-6 py-4 text-sm font-black text-slate-900">#{{ $s->id }}</td>
-                                    <td class="px-6 py-4 text-sm text-slate-500">{{ $s->user->name }}</td>
-                                    <td class="px-6 py-4 text-sm uppercase tracking-widest font-black text-slate-900">{{ $s->status }}</td>
-                                    <td class="px-6 py-4 text-sm">
-                                        <span class="inline-flex items-center px-3 py-2 rounded-full text-[10px] font-black uppercase tracking-widest {{ $s->client_access_granted ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-orange-50 text-orange-800 border border-orange-200' }}">
-                                            {{ $s->client_access_granted ? 'Accès activé' : 'Accès désactivé' }}
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead class="bg-slate-50 border-b border-slate-100">
+                            <tr>
+                                <th class="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Échantillon</th>
+                                <th class="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Client &amp; Espèce</th>
+                                <th class="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Statut &amp; Verdict</th>
+                                <th class="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Paiement</th>
+                                <th class="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">Accès Client</th>
+                                <th class="px-6 py-3.5 text-right text-[11px] font-bold uppercase tracking-wider text-slate-500">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse($samples as $s)
+                                @php
+                                    $spName = $s->custom_species_name ?: ($s->species->name ?? 'Espèce');
+                                    $price = (int) ($s->estimated_price ?: 1500);
+                                    $stClass = match($s->status) {
+                                        'Received' => 'bg-blue-50 text-blue-700 border-blue-200',
+                                        'Processing' => 'bg-amber-50 text-amber-800 border-amber-200',
+                                        'Completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                        default => 'bg-slate-100 text-slate-700 border-slate-200',
+                                    };
+                                    $verdictBadge = match(optional($s->result)->sex_result) {
+                                        'Male' => ['bg-indigo-50 text-indigo-700 border-indigo-200', '♂ ZZ'],
+                                        'Female' => ['bg-pink-50 text-pink-700 border-pink-200', '♀ ZW'],
+                                        'Inconclusive' => ['bg-amber-50 text-amber-800 border-amber-200', '? Reprise'],
+                                        default => null,
+                                    };
+                                    $searchBlob = mb_strtolower("#{$s->id} {$s->id} {$s->qr_code} {$spName} {$s->user->name} {$s->user->email} {$s->notes}", 'UTF-8');
+                                @endphp
+                                <tr data-status="{{ $s->status }}"
+                                    data-search="{{ $searchBlob }}"
+                                    x-show="(statusFilter === '' || statusFilter === $el.dataset.status) && (sampleQuery.trim() === '' || $el.dataset.search.includes(sampleQuery.toLowerCase().trim()))"
+                                    class="hover:bg-slate-50/70 transition">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('lab.sample.show', $s->id) }}" class="font-mono font-bold text-sm text-indigo-600 hover:underline">#{{ $s->id }}</a>
+                                            <a href="{{ route('verify.qr', $s->qr_code) }}" target="_blank" class="text-[11px] font-semibold text-cyan-700 bg-cyan-50 border border-cyan-200 px-2 py-0.5 rounded-md hover:bg-cyan-100">
+                                                Voir QR
+                                            </a>
+                                        </div>
+                                        <div class="text-[11px] font-mono text-slate-400 mt-0.5">{{ substr($s->qr_code, 0, 8) }}</div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm font-bold text-slate-900">{{ $s->user->name }}</div>
+                                        <div class="text-xs italic text-slate-500">{{ $spName }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $stClass }}">
+                                                {{ $s->status }}
+                                            </span>
+                                            @if($verdictBadge)
+                                                <span class="px-2 py-1 rounded-full text-[11px] font-bold border {{ $verdictBadge[0] }}">
+                                                    {{ $verdictBadge[1] }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap tabular-nums">
+                                        <form action="{{ route('admin.sample.payment', $s->id) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer {{ $s->is_paid ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' }}">
+                                                {{ $s->is_paid ? 'Payé' : 'À payer' }} · {{ number_format($price, 0, ',', ' ') }} DA
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold border {{ $s->client_access_granted ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200' }}">
+                                            {{ $s->client_access_granted ? 'Activé' : 'Bloqué' }}
                                         </span>
                                     </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <div class="inline-flex items-center gap-2 justify-end">
-                                            <form action="{{ route('admin.sample.access', $s->id) }}" method="POST" class="inline-block">
+                                    <td class="px-6 py-4 whitespace-nowrap text-right">
+                                        <div class="inline-flex items-center gap-2">
+                                            <form action="{{ route('admin.sample.access', $s->id) }}" method="POST">
                                                 @csrf
-                                                <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-[10px] font-black uppercase tracking-widest text-white {{ $s->client_access_granted ? 'bg-slate-900 hover:bg-indigo-600' : 'bg-emerald-900 hover:bg-emerald-600' }} transition">
+                                                <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white transition cursor-pointer {{ $s->client_access_granted ? 'bg-slate-800 hover:bg-slate-700' : 'bg-emerald-600 hover:bg-emerald-500' }}">
                                                     {{ $s->client_access_granted ? 'Révoquer' : 'Autoriser' }}
                                                 </button>
                                             </form>
-                                            <form action="{{ route('admin.sample.destroy', $s->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Supprimer cet échantillon ? Cette action est irréversible.');">
+                                            <form action="{{ route('admin.sample.destroy', $s->id) }}" method="POST" onsubmit="return confirm('Supprimer définitivement cet échantillon ?');">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-[10px] font-black uppercase tracking-widest text-white bg-rose-600 hover:bg-rose-500 transition">
+                                                <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 transition cursor-pointer">
                                                     Supprimer
                                                 </button>
                                             </form>
                                         </div>
                                     </td>
                                 </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="px-6 py-10 text-center text-sm text-slate-500">Aucun échantillon enregistré.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
+            <!-- Users & Roles + Species Catalog Management -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+
+                <!-- Real User Role & Account Manager -->
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-outfit font-black text-xl text-slate-900">Utilisateurs &amp; Rôles</h3>
+                            <p class="text-xs text-slate-500 mt-1">Créez un compte biologiste/éleveur ou modifiez les permissions.</p>
+                        </div>
+                        <button type="button" @click="showNewUser = !showNewUser"
+                                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer shrink-0">
+                            <span x-text="showNewUser ? 'Fermer' : '+ Nouveau compte'"></span>
+                        </button>
+                    </div>
+
+                    <form x-show="showNewUser" x-cloak action="{{ route('admin.user.store') }}" method="POST"
+                          class="p-6 bg-slate-50/80 border-b border-slate-100 space-y-3">
+                        @csrf
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="new_user_name" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Nom complet *</label>
+                                <input id="new_user_name" type="text" name="name" required placeholder="Dr. Karim..." class="w-full rounded-xl border-slate-200 text-xs py-2.5">
+                            </div>
+                            <div>
+                                <label for="new_user_email" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Email *</label>
+                                <input id="new_user_email" type="email" name="email" required placeholder="nom@domaine.dz" class="w-full rounded-xl border-slate-200 text-xs py-2.5">
+                            </div>
+                            <div>
+                                <label for="new_user_role" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Rôle *</label>
+                                <select id="new_user_role" name="role" class="w-full rounded-xl border-slate-200 text-xs py-2.5 font-bold">
+                                    <option value="client">Client / Éleveur</option>
+                                    <option value="biologist">Biologiste</option>
+                                    <option value="admin">Administrateur</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="new_user_password" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Mot de passe *</label>
+                                <input id="new_user_password" type="password" name="password" required minlength="6" placeholder="Min. 6 caractères" class="w-full rounded-xl border-slate-200 text-xs py-2.5">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold transition cursor-pointer">
+                                Créer l'utilisateur
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="divide-y divide-slate-100">
+                        @foreach($users as $u)
+                            @php
+                                $roleBadge = match($u->role) {
+                                    'admin' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                                    'biologist' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                    default => 'bg-slate-100 text-slate-700 border-slate-200',
+                                };
+                            @endphp
+                            <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-sm text-slate-900 truncate">{{ $u->name }}</span>
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border {{ $roleBadge }}">{{ $u->role }}</span>
+                                    </div>
+                                    <div class="text-xs text-slate-500 truncate">{{ $u->email }} · {{ $u->samples_count }} analyse(s)</div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <form action="{{ route('admin.user.role', $u->id) }}" method="POST" class="flex items-center gap-2">
+                                        @csrf
+                                        <label for="role_user_{{ $u->id }}" class="sr-only">Rôle de {{ $u->name }}</label>
+                                        <select id="role_user_{{ $u->id }}" name="role" class="bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold py-2 px-3 text-slate-800">
+                                            <option value="client" @selected($u->role === 'client')>Client</option>
+                                            <option value="biologist" @selected($u->role === 'biologist')>Biologiste</option>
+                                            <option value="admin" @selected($u->role === 'admin')>Admin</option>
+                                        </select>
+                                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold transition cursor-pointer">
+                                            Appliquer
+                                        </button>
+                                    </form>
+                                    @if($u->id !== Auth::id() && $u->samples_count === 0)
+                                        <form action="{{ route('admin.user.destroy', $u->id) }}" method="POST" onsubmit="return confirm('Supprimer ce compte ?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold border border-rose-200 transition cursor-pointer">
+                                                Retirer
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Real Species & PCR Primer Catalog -->
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100">
+                        <h3 class="font-outfit font-black text-xl text-slate-900">Catalogue Espèces &amp; Amorces PCR</h3>
+                        <p class="text-xs text-slate-500 mt-1">Les espèces ajoutées ici apparaissent immédiatement dans le formulaire client.</p>
+                    </div>
+
+                    <form action="{{ route('admin.species.store') }}" method="POST" class="p-6 bg-slate-50/70 border-b border-slate-100 space-y-3">
+                        @csrf
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label for="sp_name" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Nom scientifique *</label>
+                                <input id="sp_name" type="text" name="name" required placeholder="Ex: Ara chloropterus" class="w-full rounded-xl border-slate-200 text-xs py-2.5">
+                            </div>
+                            <div>
+                                <label for="sp_family" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Famille *</label>
+                                <input id="sp_family" type="text" name="family" required placeholder="Ex: Psittacidae" class="w-full rounded-xl border-slate-200 text-xs py-2.5">
+                            </div>
+                            <div>
+                                <label for="sp_primer" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Jeu d'amorces *</label>
+                                <input id="sp_primer" type="text" name="primer_set" required placeholder="Ex: P2/P8" class="w-full rounded-xl border-slate-200 text-xs py-2.5">
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" name="description" placeholder="Note biologique optionnelle..." class="flex-1 rounded-xl border-slate-200 text-xs py-2.5">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer shrink-0">
+                                + Ajouter l'espèce
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="divide-y divide-slate-100 max-h-96 overflow-y-auto">
+                        @foreach($speciesList as $sp)
+                            <div class="p-4 px-6 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm italic text-slate-900 truncate">{{ $sp->name }}</div>
+                                    <div class="text-xs text-slate-500">{{ $sp->family }} · Amorce : <span class="font-mono text-indigo-600">{{ $sp->primer_set ?: 'CHD1' }}</span> · {{ $sp->samples_count }} dossier(s)</div>
+                                </div>
+                                @if($sp->samples_count === 0)
+                                    <form action="{{ route('admin.species.destroy', $sp->id) }}" method="POST" onsubmit="return confirm('Supprimer cette espèce du catalogue ?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold border border-rose-200 transition cursor-pointer">
+                                            Retirer
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="text-[11px] font-semibold text-slate-400">Utilisée</span>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
     </div>
 </x-app-layout>

@@ -3,170 +3,180 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Vérification BioScan AI #{{ $sample->id }}</title>
+        <title>Vérification BioScan #{{ $sample->id }} — GenDer Lab</title>
 
-        <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
         @vite(['resources/css/app.css'])
+        <style>
+            @media print {
+                body { background: #ffffff !important; color: #0f172a !important; }
+                .no-print { display: none !important; }
+                .print-card { background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+                .print-card * { color: #0f172a !important; }
+            }
+        </style>
     </head>
-    <body class="font-inter antialiased hero-bg min-h-screen flex items-center justify-center p-6 relative overflow-hidden">
-        <!-- Background DNA Decoration -->
-        <div class="absolute inset-0 opacity-10 pointer-events-none overflow-hidden">
-            <div class="absolute top-0 left-1/4 w-[500px] h-[500px] bg-indigo-500 rounded-full blur-[120px]"></div>
-            <div class="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-bio-500 rounded-full blur-[120px]"></div>
-        </div>
-
-        <div class="max-w-lg w-full relative z-10">
+    @php
+        $speciesName = $sample->custom_species_name ?: ($sample->species->name ?? 'Espèce non spécifiée');
+        $sampleTypeLabel = match($sample->sample_type) {
+            'feather' => 'Plume',
+            'blood' => 'Sang',
+            'eggshell' => 'Coquille',
+            default => ucfirst($sample->sample_type),
+        };
+        $statusColors = [
+            'Pending' => 'bg-slate-500/20 text-slate-200 border-slate-400/30',
+            'Received' => 'bg-blue-500/20 text-blue-200 border-blue-400/30',
+            'Processing' => 'bg-amber-500/20 text-amber-200 border-amber-400/30',
+            'Completed' => 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30',
+        ];
+        $statusLabel = [
+            'Pending' => 'EN ATTENTE',
+            'Received' => 'RÉCEPTIONNÉ',
+            'Processing' => 'EN COURS PCR',
+            'Completed' => 'CERTIFIÉ',
+        ];
+    @endphp
+    <body class="font-inter antialiased hero-bg min-h-screen flex items-center justify-center p-6 relative">
+        <div class="max-w-xl w-full relative z-10">
             <!-- Header Logo -->
-            <div class="text-center mb-12">
-                <div class="inline-flex items-center gap-4">
-                    <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-2xl shadow-indigo-500/20 transform -rotate-6">
-                        <svg class="w-10 h-10 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+            <div class="text-center mb-8">
+                <a href="{{ url('/') }}" class="inline-flex items-center gap-3 mb-4 no-print">
+                    <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-xl">
+                        <img src="{{ asset('images/logo.png') }}" alt="GenDer Lab" class="w-8 h-8 object-contain">
                     </div>
-                </div>
-                <h1 class="mt-6 font-outfit font-black text-3xl text-white uppercase italic tracking-tighter italic">BioScan <span class="text-indigo-400">Validator</span></h1>
-                <p class="text-[10px] font-black text-white/40 uppercase tracking-[0.3em] mt-2">Authentification Moléculaire Certifiée</p>
+                    <span class="font-outfit font-black text-2xl text-white tracking-tight">GenDer <span class="text-cyan-300">Lab</span></span>
+                </a>
+                <h1 class="font-outfit font-black text-2xl text-white tracking-tight">Vérification d'Authenticité Moléculaire</h1>
+                <p class="text-xs font-semibold text-cyan-200/70 uppercase tracking-widest mt-1">Registre Officiel QR BioTag</p>
             </div>
 
-            <!-- Content Card -->
-            <div class="glass rounded-[3rem] p-10 shadow-2xl relative overflow-hidden group">
-                <!-- Glitch Effect Line -->
-                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-50"></div>
-                
-                <!-- Status Badge -->
-                <div class="flex justify-between items-start mb-12">
+            <!-- Certificate Card -->
+            <div class="bg-slate-950/85 backdrop-blur-xl border border-white/15 rounded-3xl p-8 sm:p-10 shadow-2xl print-card">
+                <!-- Specimen & Status Header -->
+                <div class="flex flex-wrap justify-between items-start gap-4 mb-8 pb-6 border-b border-white/10">
                     <div>
-                        <p class="text-white/30 text-[9px] font-black uppercase tracking-[0.2em] mb-2">ID_SPECIMEN</p>
-                        <h2 class="text-white font-outfit font-black text-3xl tracking-tight">#{{ $sample->id }}</h2>
+                        <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-1">Dossier Spécimen</p>
+                        <h2 class="text-white font-outfit font-black text-3xl">#{{ $sample->id }}</h2>
+                        <p class="text-xs font-mono text-cyan-300 mt-1">{{ $sample->qr_code }}</p>
                     </div>
-                    @php
-                        $statusColors = [
-                            'Pending' => 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-                            'Received' => 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-                            'Processing' => 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-                            'Completed' => 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-                        ];
-                        $statusLabel = [
-                            'Pending' => 'EN ATTENTE',
-                            'Received' => 'RÉCEPTIONNÉ',
-                            'Processing' => 'SÉQUENÇAGE',
-                            'Completed' => 'CERTIFIÉ',
-                        ];
-                    @endphp
-                    <div class="px-5 py-2 rounded-xl border {{ $statusColors[$sample->status] ?? 'bg-white/10 text-white border-white/20' }} text-[10px] font-black uppercase tracking-[0.2em]">
+                    <span class="px-4 py-1.5 rounded-xl border {{ $statusColors[$sample->status] ?? 'bg-white/10 text-white border-white/20' }} text-xs font-extrabold uppercase tracking-wider">
                         {{ $statusLabel[$sample->status] ?? $sample->status }}
-                    </div>
+                    </span>
                 </div>
 
-                <!-- Info Grid -->
-                <div class="grid grid-cols-2 gap-6 mb-12">
-                    <div class="bg-white/5 border border-white/5 p-5 rounded-3xl group-hover:bg-white/10 transition duration-500">
-                        <p class="text-[8px] text-white/30 font-black uppercase tracking-[0.2em] mb-2">TAXONOMIE</p>
-                        <p class="text-white font-black text-sm uppercase tracking-tight italic">{{ $sample->species->name }}</p>
+                <!-- Telemetry Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                    <div class="bg-white/5 border border-white/10 p-4 rounded-2xl">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Espèce</p>
+                        <p class="text-white font-bold text-sm italic">{{ $speciesName }}</p>
                     </div>
-                    <div class="bg-white/5 border border-white/5 p-5 rounded-3xl group-hover:bg-white/10 transition duration-500">
-                        <p class="text-[8px] text-white/30 font-black uppercase tracking-[0.2em] mb-2">ORIGINE</p>
-                        <p class="text-white font-black text-sm uppercase tracking-tight italic">{{ explode(' ', $sample->user->name)[0] }}</p>
+                    <div class="bg-white/5 border border-white/10 p-4 rounded-2xl">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Éleveur</p>
+                        <p class="text-white font-bold text-sm">{{ $sample->user->breeder_id ?: $sample->user->name }}</p>
                     </div>
-                    <div class="bg-white/5 border border-white/5 p-5 rounded-3xl group-hover:bg-white/10 transition duration-500">
-                        <p class="text-[8px] text-white/30 font-black uppercase tracking-[0.2em] mb-2">BIOMARQUEUR</p>
-                        <p class="text-white font-black text-sm uppercase tracking-tight italic capitalize">{{ $sample->sample_type }}</p>
+                    <div class="bg-white/5 border border-white/10 p-4 rounded-2xl">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Support PCR</p>
+                        <p class="text-white font-bold text-sm">{{ $sampleTypeLabel }} (×{{ $sample->quantity ?? 1 }})</p>
                     </div>
-                    <div class="bg-white/5 border border-white/5 p-5 rounded-3xl group-hover:bg-white/10 transition duration-500">
-                        <p class="text-[8px] text-white/30 font-black uppercase tracking-[0.2em] mb-2">DATATION</p>
-                        <p class="text-white font-black text-sm uppercase tracking-tight italic">{{ $sample->created_at->format('d M, Y') }}</p>
+                    <div class="bg-white/5 border border-white/10 p-4 rounded-2xl">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Date d'enregistrement</p>
+                        <p class="text-white font-bold text-sm">{{ $sample->created_at->format('d/m/Y') }}</p>
                     </div>
                 </div>
 
                 <!-- Result Area -->
-                <div class="pt-10 border-t border-white/10">
+                <div class="pt-6 border-t border-white/10">
                     @if($sample->status === 'Completed' && $sample->result)
                         @if($sample->client_access_granted)
-                            <div class="text-center py-10 bg-emerald-500/10 rounded-[2.5rem] border border-emerald-500/20 relative overflow-hidden group/result">
-                                <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent"></div>
-                                <p class="text-emerald-900/40 text-[9px] font-black uppercase tracking-[0.3em] mb-8 relative z-10">RAPPORT DISPONIBLE</p>
+                            <div class="text-center py-8 px-6 bg-emerald-950/60 rounded-3xl border border-emerald-400/30">
+                                <p class="text-emerald-300 text-[11px] font-bold uppercase tracking-widest mb-5">Certificat ADN Authentique</p>
 
-                                <div class="relative z-10 mb-8">
-                                    @if($sample->result->sex_result == 'Male')
-                                        <div class="inline-flex w-24 h-24 bg-indigo-600 rounded-full items-center justify-center text-white text-5xl shadow-[0_0_50px_rgba(79,70,229,0.4)] font-black">♂</div>
-                                        <h3 class="mt-6 text-slate-900 font-outfit font-black text-5xl tracking-tighter uppercase italic">MÂLE</h3>
-                                    @elseif($sample->result->sex_result == 'Female')
-                                        <div class="inline-flex w-24 h-24 bg-pink-500 rounded-full items-center justify-center text-white text-5xl shadow-[0_0_50px_rgba(236,72,153,0.4)] font-black">♀</div>
-                                        <h3 class="mt-6 text-slate-900 font-outfit font-black text-5xl tracking-tighter uppercase italic">FEMELLE</h3>
-                                    @else
-                                        <div class="inline-flex w-24 h-24 bg-slate-700 rounded-full items-center justify-center text-white text-5xl font-black">?</div>
-                                        <h3 class="mt-6 text-slate-900 font-outfit font-black text-4xl tracking-tighter uppercase italic">NON CONCLUANT</h3>
-                                    @endif
-                                </div>
+                                @if($sample->result->sex_result === 'Male')
+                                    <div class="inline-flex w-20 h-20 bg-indigo-600 rounded-full items-center justify-center text-white text-4xl font-black shadow-lg">♂</div>
+                                    <h3 class="mt-4 text-white font-outfit font-black text-4xl tracking-tight">MÂLE (ZZ)</h3>
+                                @elseif($sample->result->sex_result === 'Female')
+                                    <div class="inline-flex w-20 h-20 bg-pink-600 rounded-full items-center justify-center text-white text-4xl font-black shadow-lg">♀</div>
+                                    <h3 class="mt-4 text-white font-outfit font-black text-4xl tracking-tight">FEMELLE (ZW)</h3>
+                                @else
+                                    <div class="inline-flex w-20 h-20 bg-slate-700 rounded-full items-center justify-center text-white text-4xl font-black">?</div>
+                                    <h3 class="mt-4 text-white font-outfit font-black text-3xl tracking-tight">NON CONCLUANT</h3>
+                                @endif
 
-                                <div class="relative z-10 grid grid-cols-2 gap-4 px-10">
-                                    <div class="text-center">
-                                        <span class="block text-[8px] font-black text-slate-500 uppercase tracking-[0.2em] mb-1">Confiance</span>
-                                        <span class="text-emerald-700 font-black text-lg">{{ $sample->result->confidence_score }}%</span>
+                                <div class="mt-6 grid grid-cols-2 gap-4 max-w-sm mx-auto">
+                                    <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-3">
+                                        <span class="block text-[10px] font-bold text-slate-400 uppercase">Confiance</span>
+                                        <span class="text-emerald-300 font-black text-xl tabular-nums">{{ $sample->result->confidence_score }}%</span>
                                     </div>
-                                    <div class="text-center">
-                                        <span class="block text-[8px] font-black text-slate-500 uppercase tracking-[0.2em] mb-1">Qualité</span>
-                                        <span class="text-indigo-700 font-black text-lg uppercase tracking-tighter">{{ $sample->result->quality_check == 'Good' ? 'PREMIUM' : 'LOW' }}</span>
+                                    <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-3">
+                                        <span class="block text-[10px] font-bold text-slate-400 uppercase">Qualité ADN</span>
+                                        <span class="text-cyan-300 font-black text-xl">{{ $sample->result->quality_check === 'Good' ? 'OPTIMALE' : 'FAIBLE' }}</span>
                                     </div>
                                 </div>
+
+                                @if($sample->result->gel_image_path)
+                                    <div class="mt-6 text-left">
+                                        <p class="text-[11px] font-bold text-slate-300 uppercase mb-2">Cliché d'électrophorèse PCR</p>
+                                        <img src="{{ asset('storage/' . $sample->result->gel_image_path) }}" alt="Gel d'électrophorèse" class="w-full max-h-56 object-contain rounded-2xl border border-white/15 bg-slate-900">
+                                    </div>
+                                @endif
 
                                 @if($sample->result->comment)
-                                    <div class="mt-10 mx-auto max-w-2xl bg-white/90 text-slate-900 p-6 rounded-[2rem] border border-emerald-100">
+                                    <div class="mt-6 bg-slate-900/85 text-slate-200 p-4 rounded-2xl border border-white/10 text-left">
+                                        <p class="text-[10px] uppercase font-bold text-slate-400 mb-1">Observations du biologiste</p>
                                         <p class="text-sm italic">"{{ $sample->result->comment }}"</p>
                                     </div>
                                 @endif
 
-                                <div class="mt-12">
-                                    <a href="{{ route('client.sample.pdf', $sample->id) }}" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 text-white text-xs font-black uppercase tracking-[0.2em] hover:bg-slate-800 transition">
-                                        Télécharger le rapport PDF
+                                <p class="mt-5 text-xs text-slate-300">
+                                    Validé par <strong class="text-white">{{ $sample->result->biologist->name ?? 'Biologiste GenDer Lab' }}</strong>
+                                    le {{ $sample->result->updated_at->format('d/m/Y') }}
+                                </p>
+
+                                <div class="mt-6 flex flex-wrap justify-center gap-3 no-print">
+                                    <a href="{{ route('verify.download', $sample->qr_code) }}"
+                                       class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold uppercase tracking-wider transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        Télécharger le PDF
                                     </a>
+                                    <button type="button" onclick="window.print()"
+                                            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider border border-white/15 transition cursor-pointer">
+                                        Imprimer le justificatif
+                                    </button>
+                                    @if(auth()->check() && auth()->id() === $sample->user_id)
+                                        <a href="{{ route('client.sample.pdf', $sample->id) }}" target="_blank"
+                                           class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider border border-white/15 transition">
+                                            Aperçu A4
+                                        </a>
+                                    @endif
                                 </div>
                             </div>
                         @else
-                            <div class="text-center py-16">
-                                <div class="relative w-20 h-20 mx-auto mb-8">
-                                    <div class="absolute inset-0 border-4 border-white/5 rounded-full"></div>
-                                    <div class="absolute inset-0 border-4 border-amber-500 rounded-full border-t-transparent animate-spin"></div>
-                                    <svg class="absolute inset-0 m-auto h-8 w-8 text-amber-400/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
-                                    </svg>
-                                </div>
-                                <h4 class="text-xl font-black text-white font-outfit uppercase italic tracking-tight italic">Rapport bloqué</h4>
-                                <p class="mt-3 text-[10px] text-white/30 uppercase tracking-[0.2em] font-bold">Le rapport est prêt, mais l’accès client n’est pas encore autorisé.</p>
+                            <div class="text-center py-10">
+                                <h4 class="text-xl font-black text-white font-outfit">Résultat en attente de validation</h4>
+                                <p class="mt-2 text-xs text-slate-300">L'analyse est terminée en laboratoire, l'accès public au certificat n'est pas encore activé par l'administration.</p>
                             </div>
                         @endif
                     @else
-                        <div class="text-center py-16">
-                            <div class="relative w-20 h-20 mx-auto mb-8">
-                                <div class="absolute inset-0 border-4 border-white/5 rounded-full"></div>
-                                <div class="absolute inset-0 border-4 border-indigo-500 rounded-full border-t-transparent animate-spin"></div>
-                                <svg class="absolute inset-0 m-auto h-8 w-8 text-indigo-400/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
-                                </svg>
-                            </div>
-                            <h4 class="text-xl font-black text-white font-outfit uppercase italic tracking-tight italic">Analyse en cours</h4>
-                            <p class="mt-3 text-[10px] text-white/30 uppercase tracking-[0.2em] font-bold">Le prélèvement est toujours en cours de traitement en laboratoire.</p>
+                        <div class="text-center py-10">
+                            <div class="w-14 h-14 mx-auto mb-4 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin no-print"></div>
+                            <h4 class="text-xl font-black text-white font-outfit">Analyse en cours</h4>
+                            <p class="mt-2 text-xs text-slate-300">Le prélèvement est en cours de traitement au laboratoire GenDer Lab.</p>
                         </div>
                     @endif
                 </div>
-                
-                <!-- Security Note -->
-                <div class="mt-12 flex items-center justify-center gap-3 text-[9px] text-white/20 uppercase tracking-[0.2em] font-black">
-                    <div class="w-2 h-px bg-white/20"></div>
-                    <span class="flex items-center gap-1.5">
-                        <svg class="w-3 h-3 text-indigo-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                        Official Validation Node
-                    </span>
-                    <div class="w-2 h-px bg-white/20"></div>
+
+                <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>GenDer Lab · Algérie</span>
+                    <div class="flex items-center gap-4 no-print">
+                        <a href="{{ route('verify.index') }}" class="text-slate-300 hover:text-white font-semibold">Vérifier un autre QR</a>
+                        <a href="{{ url('/') }}" class="text-cyan-300 hover:underline font-semibold">Retour au site</a>
+                    </div>
                 </div>
             </div>
-
-            <p class="text-center mt-12 text-white/20 text-[9px] font-black uppercase tracking-[0.4em]">
-                BIOSCAN AI • SECURITY LAYER
-            </p>
         </div>
     </body>
 </html>
