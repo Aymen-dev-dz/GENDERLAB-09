@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" class="scroll-smooth">
+<html lang="fr" class="scroll-smooth overflow-x-clip">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -76,25 +76,113 @@
             animation: kenBurns 6.5s ease-out forwards;
         }
 
-        /* Scroll reveal */
+        /* Scroll reveal with gentle 3D perspective */
         [data-reveal] {
             opacity: 0;
-            transform: translateY(24px);
-            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: perspective(1000px) translate3d(0, 26px, 0) rotateX(4deg) scale(0.985);
+            transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1), transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity;
         }
         [data-reveal].is-visible {
             opacity: 1;
-            transform: translateY(0);
+            transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+        }
+
+        /* 3D Perspective Stage & Interactive Mouse Tilt */
+        .stage-3d {
+            perspective: 1200px;
+        }
+        .tilt-3d {
+            transform-style: preserve-3d;
+            transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.35s ease;
+            will-change: transform;
+        }
+        .tilt-3d.is-tilting {
+            transition: transform 0.08s linear, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .tilt-depth-sm {
+            transform: translateZ(18px);
+        }
+        .tilt-depth-md {
+            transform: translateZ(28px);
+        }
+        .spotlight-3d {
+            position: relative;
+        }
+        .spotlight-3d::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 15;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 211, 238, 0.14), transparent 65%);
+        }
+        .spotlight-3d:hover::before {
+            opacity: 1;
+        }
+
+        /* 3D Floating DNA Double Helix Rungs */
+        @keyframes dnaSpin3d {
+            0% { transform: rotateY(0deg) translateZ(0); }
+            100% { transform: rotateY(360deg) translateZ(0); }
+        }
+        .dna-helix-3d {
+            transform-style: preserve-3d;
+            perspective: 800px;
+        }
+        .dna-rung {
+            transform-style: preserve-3d;
+            animation: dnaSpin3d 7s linear infinite;
+            animation-delay: calc(var(--i, 0) * -0.45s);
         }
 
         /* Card elevation & specular border */
         .service-card {
             position: relative;
-            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.45s ease;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.45s ease;
         }
         .service-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 28px 65px -24px rgba(34, 211, 238, 0.25);
+            box-shadow: 0 32px 72px -24px rgba(34, 211, 238, 0.28);
+        }
+
+        /* Tactile Magnetic 3D Buttons */
+        .btn-3d-primary {
+            position: relative;
+            overflow: hidden;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.48),
+                0 12px 30px -10px rgba(34, 211, 238, 0.42);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.25s ease;
+        }
+        .btn-3d-primary:hover {
+            transform: translateY(-2px) scale(1.015);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.65),
+                0 20px 38px -12px rgba(34, 211, 238, 0.58);
+        }
+        .btn-3d-primary:active {
+            transform: translateY(1px) scale(0.985);
+            box-shadow: 0 6px 16px -6px rgba(34, 211, 238, 0.35);
+        }
+
+        .btn-3d-glass {
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.28s ease;
+        }
+        .btn-3d-glass:hover {
+            transform: translateY(-2px);
+            border-color: rgba(34, 211, 238, 0.45);
+            background-color: rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 28px -14px rgba(34, 211, 238, 0.3);
+        }
+        .btn-3d-glass:active {
+            transform: translateY(1px) scale(0.985);
         }
 
         /* Smooth FAQ grid-rows collapse */
@@ -153,8 +241,12 @@
                 animation: none !important;
                 transition: none !important;
             }
-            .orb-drift, .orb-drift-slow, .ken-burns {
+            .orb-drift, .orb-drift-slow, .ken-burns, .dna-rung {
                 animation: none !important;
+            }
+            .tilt-3d {
+                transform: none !important;
+                transition: none !important;
             }
             .nav-cta-shine::after {
                 display: none;
@@ -162,7 +254,7 @@
         }
     </style>
 </head>
-<body class="font-sans bg-[#030914] text-slate-200 antialiased selection:bg-cyan-400/25 selection:text-cyan-200"
+<body class="font-sans bg-[#030914] text-slate-200 antialiased overflow-x-clip selection:bg-cyan-400/25 selection:text-cyan-200"
       x-data="{
           mobileMenu: false,
           legalModal: null,
@@ -245,22 +337,22 @@
                 <div class="hidden lg:flex items-center gap-2.5 shrink-0">
                     @auth
                         <a href="{{ route('dashboard') }}"
-                           class="nav-cta-shine inline-flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-[#030914] font-extrabold text-sm px-5 py-2.5 rounded-full transition-all duration-300 shadow-lg shadow-cyan-500/20 hover:shadow-cyan-400/35 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#030914] whitespace-nowrap">
+                           class="nav-cta-shine btn-3d-primary inline-flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-[#030914] font-extrabold text-sm px-5 py-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#030914] whitespace-nowrap">
                             <span class="w-2 h-2 rounded-full bg-emerald-950 animate-pulse"></span>
                             Mon espace
                         </a>
                     @else
                         <a href="{{ route('login') }}"
-                           class="inline-flex items-center gap-2 text-sm font-semibold text-slate-200 hover:text-white px-4 py-2 rounded-full border border-white/15 hover:border-cyan-400/40 hover:bg-white/[0.06] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 whitespace-nowrap">
+                           class="btn-3d-glass inline-flex items-center gap-2 text-sm font-semibold text-slate-200 hover:text-white px-4 py-2 rounded-full border border-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 whitespace-nowrap">
                             <svg class="w-4 h-4 text-cyan-300" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
                             </svg>
                             Connexion
                         </a>
                         <a href="{{ route('register') }}"
-                           class="nav-cta-shine inline-flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-[#030914] font-extrabold text-sm px-5 py-2.5 rounded-full transition-all duration-300 shadow-lg shadow-cyan-500/20 hover:shadow-cyan-400/35 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#030914] whitespace-nowrap">
+                           class="nav-cta-shine btn-3d-primary group inline-flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-[#030914] font-extrabold text-sm px-5 py-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#030914] whitespace-nowrap">
                             S'inscrire
-                            <svg class="w-3.5 h-3.5" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
                             </svg>
                         </a>
@@ -331,7 +423,7 @@
         </div>
     </header>
 
-    <main id="main-content">
+    <main id="main-content" class="overflow-x-clip">
     <!-- HERO -->
     <section class="lab-backdrop relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
         <!-- Ambient glow orbs -->
@@ -359,13 +451,14 @@
 
                     <div class="hero-animate hero-delay-4 flex flex-wrap items-center gap-4 mb-10">
                         <a href="{{ auth()->check() ? route('client.submit') : route('register') }}"
-                           class="nav-cta-shine group inline-flex items-center gap-2.5 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-[#030914] font-extrabold text-sm sm:text-base py-3.5 px-7 rounded-2xl transition-all duration-300 shadow-xl shadow-cyan-500/20 hover:shadow-cyan-400/35 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#030914]">
+                           class="nav-cta-shine btn-3d-primary group inline-flex items-center gap-2.5 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-[#030914] font-extrabold text-sm sm:text-base py-3.5 px-7 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#030914]">
                             Commencer mon analyse
                             <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                         </a>
                         <a href="#how"
-                           class="inline-flex items-center gap-2 surface-glass hover:bg-white/10 hover:border-white/25 text-slate-100 font-semibold text-sm sm:text-base py-3.5 px-7 rounded-2xl transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
-                            Voir le processus
+                           class="btn-3d-glass group inline-flex items-center gap-2 surface-glass text-slate-100 font-semibold text-sm sm:text-base py-3.5 px-7 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
+                            <span>Voir le processus</span>
+                            <svg class="w-4 h-4 text-cyan-300 transition-transform duration-300 group-hover:translate-y-0.5" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </a>
                     </div>
 
@@ -386,8 +479,8 @@
                     </dl>
                 </div>
 
-                <!-- Right Hero Showcase Carousel (Original Photos Restored in HD) -->
-                <div class="lg:col-span-6 hero-animate hero-delay-5"
+                <!-- Right Hero Showcase Carousel (3D Perspective & Interactive Tilt) -->
+                <div class="lg:col-span-6 hero-animate hero-delay-5 stage-3d relative"
                      x-data="{
                         active: 0,
                         paused: false,
@@ -421,13 +514,25 @@
                      @focusin="paused = true"
                      @focusout="paused = false">
 
+                    <!-- Subtle 3D Rotating DNA Helix Accent -->
+                    <div aria-hidden="true" class="hidden xl:flex flex-col gap-3.5 pointer-events-none absolute -right-5 top-10 w-14 opacity-45 dna-helix-3d z-0">
+                        @for($r = 0; $r < 12; $r++)
+                            <div class="dna-rung flex items-center justify-between w-full" style="--i: {{ $r }};">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.8)]"></span>
+                                <span class="h-[1.5px] flex-1 mx-1 bg-gradient-to-r from-cyan-400/60 to-emerald-400/60"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]"></span>
+                            </div>
+                        @endfor
+                    </div>
+
                     <div role="region" aria-roledescription="carrousel" aria-label="Espèces aviaires analysées"
-                         class="relative rounded-[2rem] overflow-hidden border border-white/15 bg-[#071224] shadow-[0_40px_100px_-30px_rgba(6,182,212,0.32)] h-[500px] sm:h-[580px] max-w-lg mx-auto group">
+                         data-tilt="5"
+                         class="tilt-3d spotlight-3d relative rounded-[2rem] overflow-hidden border border-white/15 hover:border-cyan-400/40 bg-[#071224] shadow-[0_40px_100px_-30px_rgba(6,182,212,0.38)] h-[500px] sm:h-[580px] max-w-lg mx-auto group z-10">
                         <template x-for="(slide, index) in slides" :key="index">
                             <div x-show="active === index"
                                  x-transition:enter="transition duration-700 ease-out"
-                                 x-transition:enter-start="opacity-0"
-                                 x-transition:enter-end="opacity-100"
+                                 x-transition:enter-start="opacity-0 scale-105"
+                                 x-transition:enter-end="opacity-100 scale-100"
                                  x-transition:leave="transition duration-500 ease-in"
                                  x-transition:leave-start="opacity-100"
                                  x-transition:leave-end="opacity-0"
@@ -443,7 +548,7 @@
                         </template>
 
                         <!-- Top bar -->
-                        <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-20">
+                        <div class="tilt-depth-sm absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-20">
                             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#030914]/85 backdrop-blur-md border border-white/15 text-xs font-medium text-slate-100 min-w-0">
                                 <span class="font-mono text-[10px] uppercase tracking-wider text-cyan-300 shrink-0" x-text="slides[active].tag"></span>
                                 <span class="text-white/30 shrink-0" aria-hidden="true">•</span>
@@ -453,23 +558,23 @@
                                 <button type="button" @click="togglePause()"
                                         :aria-pressed="userPaused.toString()"
                                         :aria-label="userPaused ? 'Reprendre le diaporama' : 'Mettre en pause le diaporama'"
-                                        class="w-9 h-9 rounded-full bg-[#030914]/85 hover:bg-cyan-400 hover:text-[#030914] border border-white/15 text-white flex items-center justify-center backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer">
+                                        class="w-9 h-9 rounded-full bg-[#030914]/85 hover:bg-cyan-400 hover:text-[#030914] hover:scale-110 active:scale-90 border border-white/15 text-white flex items-center justify-center backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer">
                                     <svg x-show="!userPaused" class="w-3.5 h-3.5" width="14" height="14" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
                                     <svg x-show="userPaused" x-cloak class="w-3.5 h-3.5" width="14" height="14" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                 </button>
                                 <button type="button" @click="prev()" aria-label="Image précédente"
-                                        class="w-9 h-9 rounded-full bg-[#030914]/85 hover:bg-cyan-400 hover:text-[#030914] border border-white/15 text-white flex items-center justify-center backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer">
+                                        class="w-9 h-9 rounded-full bg-[#030914]/85 hover:bg-cyan-400 hover:text-[#030914] hover:scale-110 active:scale-90 border border-white/15 text-white flex items-center justify-center backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer">
                                     <svg class="w-4 h-4" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                                 </button>
                                 <button type="button" @click="next()" aria-label="Image suivante"
-                                        class="w-9 h-9 rounded-full bg-[#030914]/85 hover:bg-cyan-400 hover:text-[#030914] border border-white/15 text-white flex items-center justify-center backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer">
+                                        class="w-9 h-9 rounded-full bg-[#030914]/85 hover:bg-cyan-400 hover:text-[#030914] hover:scale-110 active:scale-90 border border-white/15 text-white flex items-center justify-center backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer">
                                     <svg class="w-4 h-4" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                 </button>
                             </div>
                         </div>
 
                         <!-- Bottom Info Card + Dots -->
-                        <div class="absolute left-4 right-4 bottom-5 z-20 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div class="tilt-depth-md absolute left-4 right-4 bottom-5 z-20 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                             <div class="p-4 sm:p-5 rounded-2xl bg-[#030914]/85 backdrop-blur-xl border border-white/15 max-w-md shadow-2xl">
                                 <div class="flex items-center gap-3 mb-2">
                                     <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-300 text-base font-bold shrink-0">
@@ -546,10 +651,10 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 stage-3d">
                 <!-- Service 1 -->
-                <article data-reveal style="transition-delay: 40ms"
-                         class="service-card group rounded-3xl overflow-hidden bg-[#0A1628] border border-white/10 hover:border-emerald-400/40 flex flex-col">
+                <article data-reveal data-tilt="4" style="transition-delay: 40ms"
+                         class="service-card tilt-3d spotlight-3d group rounded-3xl overflow-hidden bg-[#0A1628] border border-white/10 hover:border-emerald-400/45 flex flex-col">
                     <div class="h-60 overflow-hidden relative">
                         <img src="{{ asset('images/service_sexage.png') }}" alt="Sexage Moléculaire ADN"
                              loading="lazy" decoding="async"
@@ -575,8 +680,8 @@
                 </article>
 
                 <!-- Service 2 -->
-                <article data-reveal style="transition-delay: 120ms"
-                         class="service-card group rounded-3xl overflow-hidden bg-[#0A1628] border border-white/10 hover:border-cyan-400/40 flex flex-col">
+                <article data-reveal data-tilt="4" style="transition-delay: 120ms"
+                         class="service-card tilt-3d spotlight-3d group rounded-3xl overflow-hidden bg-[#0A1628] border border-white/10 hover:border-cyan-400/45 flex flex-col">
                     <div class="h-60 overflow-hidden relative">
                         <img src="{{ asset('images/service_pathogenes.png') }}" alt="Bilan Sanitaire et Détection de Pathogènes"
                              loading="lazy" decoding="async"
@@ -602,8 +707,8 @@
                 </article>
 
                 <!-- Service 3 -->
-                <article data-reveal style="transition-delay: 200ms"
-                         class="service-card group rounded-3xl overflow-hidden bg-[#0A1628] border border-white/10 hover:border-bio-400/40 flex flex-col">
+                <article data-reveal data-tilt="4" style="transition-delay: 200ms"
+                         class="service-card tilt-3d spotlight-3d group rounded-3xl overflow-hidden bg-[#0A1628] border border-white/10 hover:border-bio-400/45 flex flex-col">
                     <div class="h-60 overflow-hidden relative">
                         <img src="{{ asset('images/service_parente.jpg') }}" alt="Tests de Parenté Aviaire"
                              loading="lazy" decoding="async"
@@ -1023,8 +1128,9 @@
 
             <div data-reveal class="mt-14 text-center">
                 <a href="{{ auth()->check() ? route('client.submit') : route('register') }}"
-                   class="inline-flex items-center gap-2.5 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-[#030914] font-extrabold text-sm py-4 px-8 rounded-2xl shadow-xl shadow-emerald-500/20 transition-all duration-300 hover:-translate-y-0.5">
+                   class="nav-cta-shine btn-3d-primary group inline-flex items-center gap-2.5 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-[#030914] font-extrabold text-sm py-4 px-8 rounded-2xl">
                     Soumettre une espèce non référencée
+                    <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                 </a>
             </div>
         </div>
@@ -1098,11 +1204,12 @@
             </p>
             <div class="flex flex-wrap items-center justify-center gap-4">
                 <a href="{{ auth()->check() ? route('client.submit') : route('register') }}"
-                   class="nav-cta-shine inline-flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-[#030914] font-extrabold text-sm sm:text-base py-4 px-8 rounded-2xl shadow-xl shadow-cyan-500/20 transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#061224]">
+                   class="nav-cta-shine btn-3d-primary group inline-flex items-center gap-2.5 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-[#030914] font-extrabold text-sm sm:text-base py-4 px-8 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#061224]">
                     Demander une analyse
+                    <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                 </a>
                 <a href="#prelevement"
-                   class="inline-flex items-center gap-2 surface-glass hover:bg-white/10 text-white font-semibold text-sm sm:text-base py-4 px-8 rounded-2xl transition-all duration-300">
+                   class="btn-3d-glass inline-flex items-center gap-2 surface-glass text-white font-semibold text-sm sm:text-base py-4 px-8 rounded-2xl">
                     Voir les consignes de prélèvement
                 </a>
             </div>
@@ -1263,6 +1370,32 @@
             };
             window.addEventListener('scroll', syncActiveSection, { passive: true });
             syncActiveSection();
+
+            // Interactive 3D perspective mouse-tilt & spotlight for desktop pointer devices
+            const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+            if (!reduced && finePointer) {
+                document.querySelectorAll('[data-tilt]').forEach(card => {
+                    const maxTilt = parseFloat(card.dataset.tilt || '5');
+                    card.addEventListener('mouseenter', () => card.classList.add('is-tilting'));
+                    card.addEventListener('mousemove', (e) => {
+                        const rect = card.getBoundingClientRect();
+                        const px = (e.clientX - rect.left) / rect.width;
+                        const py = (e.clientY - rect.top) / rect.height;
+                        const rx = ((0.5 - py) * 2 * maxTilt).toFixed(2);
+                        const ry = ((px - 0.5) * 2 * maxTilt).toFixed(2);
+                        card.style.setProperty('--rx', rx + 'deg');
+                        card.style.setProperty('--ry', ry + 'deg');
+                        card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+                        card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+                    });
+                    card.addEventListener('mouseleave', () => {
+                        card.classList.remove('is-tilting');
+                        card.style.setProperty('--rx', '0deg');
+                        card.style.setProperty('--ry', '0deg');
+                    });
+                });
+            }
         });
     </script>
 </body>
