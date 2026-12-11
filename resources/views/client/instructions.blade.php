@@ -1,279 +1,391 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-outfit font-black text-3xl text-white leading-tight uppercase tracking-tight">
-            Guide du Prélèvement <span class="text-bio-400">&</span> Assistance
-        </h2>
-        <p class="text-white/60 text-sm mt-1 uppercase tracking-widest font-bold">Tout ce qu'il faut savoir pour envoyer vos échantillons au GenDer Lab.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="font-outfit font-black text-2xl sm:text-3xl text-white leading-tight">
+                    Guide du Prélèvement &amp; Assistance
+                </h2>
+                <p class="text-slate-300 text-sm mt-1">
+                    Protocoles illustrés, tutoriel vidéo et assistant biologiste en direct.
+                </p>
+            </div>
+            <div class="flex items-center gap-3 self-start sm:self-auto">
+                <a href="{{ route('dashboard') }}"
+                   class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white bg-white/10 hover:bg-white/15 px-4 py-2.5 rounded-xl border border-white/10 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    Tableau de bord
+                </a>
+                <a href="{{ route('client.submit') }}"
+                   class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#030914] bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 px-4 py-2.5 rounded-xl shadow-md transition">
+                    Nouvelle analyse
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </a>
+            </div>
+        </div>
     </x-slot>
 
-    <div class="py-12 bg-[#0A0F1C] min-h-screen text-slate-300 relative overflow-hidden">
-        <!-- Abstract Background Effects -->
-        <div class="absolute inset-0 bg-[linear-gradient(to_right,#4f46e50a_1px,transparent_1px),linear-gradient(to_bottom,#4f46e50a_1px,transparent_1px)] bg-[size:3rem_3rem] pointer-events-none"></div>
-        <div class="absolute top-0 right-1/4 w-[800px] h-[800px] bg-bio-500/5 rounded-full blur-[150px] pointer-events-none"></div>
-        <div class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-indigo-500/5 rounded-full blur-[150px] pointer-events-none"></div>
+    @php
+        $tutorialVideoPath = null;
+        foreach (['videos/tuto-prelevement.mp4', 'videos/tuto-prelevement.webm', 'videos/tuto-prelevement.mov'] as $candidate) {
+            if (file_exists(public_path($candidate))) {
+                $tutorialVideoPath = asset($candidate);
+                break;
+            }
+        }
+    @endphp
 
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 relative z-10">
-            
-            <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
-                
-                <!-- Main Content Left -->
-                <div class="xl:col-span-2 space-y-8">
-                    
-                    <!-- Intro Card -->
-                    <div class="bg-slate-900/60 p-8 sm:p-10 rounded-[2.5rem] shadow-2xl border border-slate-800 overflow-hidden relative backdrop-blur-xl group">
-                        <div class="absolute -top-32 -right-32 w-96 h-96 bg-bio-500/10 rounded-full blur-[100px] group-hover:bg-bio-500/20 transition duration-700"></div>
-                        <div class="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-                            <div class="max-w-2xl">
-                                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-bio-500/10 border border-bio-500/20 text-bio-400 text-[10px] font-black uppercase tracking-[0.35em] mb-6">
-                                    <div class="w-1.5 h-1.5 rounded-full bg-bio-400 animate-pulse"></div>
-                                    Guide du Prélèvement
-                                </span>
-                                <h3 class="text-3xl sm:text-4xl font-black font-outfit text-white mb-6 uppercase italic tracking-tight leading-none">Préparez et envoyez vos échantillons <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-bio-400 to-indigo-400">en toute confiance</span></h3>
-                                <p class="text-slate-400 text-sm leading-relaxed font-medium">Suivez les meilleures pratiques de prélèvement (Plume, Sang ou Coquille), emballez vos échantillons correctement et profitez d'une analyse moléculaire rapide (24h-72h) entièrement réalisée en Algérie.</p>
-                            </div>
-                            
-                            <!-- Étape Rapide -->
-                            <div class="rounded-[2rem] border border-slate-700/50 bg-slate-800/50 p-6 shadow-inner max-w-sm flex-shrink-0">
-                                <div class="flex items-center gap-3 mb-5">
-                                    <svg class="w-5 h-5 text-bio-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                                    <p class="text-[10px] uppercase tracking-[0.3em] text-white font-black">Étape rapide</p>
-                                </div>
-                                <ul class="space-y-4">
-                                    @foreach(['Choix d\'échantillon', 'Emballage sécurisé', 'Étiquette QR', 'Envoi suivi'] as $step)
-                                    <li class="flex items-center gap-3 text-slate-300 text-xs font-bold uppercase tracking-widest">
-                                        <div class="w-6 h-6 rounded-lg bg-slate-700 flex items-center justify-center text-bio-400 border border-slate-600 shadow-sm">
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                                        </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Main Content Left (8 cols) -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- Intro Card -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                        <div class="max-w-xl">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold uppercase tracking-wider mb-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Protocole Certifié Algérie
+                            </span>
+                            <h3 class="text-2xl sm:text-3xl font-black font-outfit text-slate-900 tracking-tight leading-tight mb-2.5">
+                                Préparez et envoyez vos échantillons en toute sécurité
+                            </h3>
+                            <p class="text-slate-600 text-sm leading-relaxed">
+                                Suivez nos bonnes pratiques pour les prélèvements (Plume, Sang ou Coquille) et recevez vos résultats certifiés sous <strong class="text-slate-900">24h à 72h</strong> avec une précision de <strong class="text-emerald-700">99,9 %</strong>.
+                            </p>
+                        </div>
+
+                        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 w-full md:w-60 shrink-0">
+                            <p class="text-[11px] uppercase tracking-wider text-slate-500 font-extrabold mb-3">Parcours rapide</p>
+                            <ul class="space-y-2.5">
+                                @foreach(['1. Choix du support', '2. Prélèvement propre', '3. Sachet & QR BioTag', '4. Envoi / Dépôt labo'] as $step)
+                                    <li class="flex items-center gap-2.5 text-slate-800 text-xs font-semibold">
+                                        <span class="w-5 h-5 rounded-md bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                        </span>
                                         {{ $step }}
                                     </li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Protocol & Protection -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        
-                        <!-- Protocol List -->
-                        <div class="bg-slate-900/60 p-8 rounded-[2.5rem] shadow-2xl border border-slate-800 backdrop-blur-xl">
-                            <h3 class="text-2xl font-black font-outfit text-white mb-8 uppercase italic tracking-tight">Protocole certifié</h3>
-                            <div class="space-y-8 relative before:absolute before:inset-y-0 before:left-[1.375rem] before:w-px before:bg-slate-800">
-                                <div class="relative flex gap-6">
-                                    <div class="w-11 h-11 shrink-0 rounded-2xl bg-slate-800 border-2 border-slate-700 text-white flex items-center justify-center font-black relative z-10 shadow-lg">1</div>
-                                    <div class="pt-2">
-                                        <h4 class="text-sm font-black text-white uppercase tracking-widest mb-2">Préparez l'échantillon</h4>
-                                        <p class="text-slate-400 text-xs leading-relaxed font-medium">Plumes (3-5 propres et arrachées), Goutte de Sang ou Coquille (membrane interne). Évitez le matériel au sol.</p>
-                                    </div>
-                                </div>
-                                <div class="relative flex gap-6">
-                                    <div class="w-11 h-11 shrink-0 rounded-2xl bg-slate-800 border-2 border-slate-700 text-white flex items-center justify-center font-black relative z-10 shadow-lg">2</div>
-                                    <div class="pt-2">
-                                        <h4 class="text-sm font-black text-white uppercase tracking-widest mb-2">Séchez et protégez</h4>
-                                        <p class="text-slate-400 text-xs leading-relaxed font-medium">Mettez l'échantillon dans un sachet zip propre et sec. Ajoutez un calage pour éviter les chocs.</p>
-                                    </div>
-                                </div>
-                                <div class="relative flex gap-6">
-                                    <div class="w-11 h-11 shrink-0 rounded-2xl bg-bio-500/20 border-2 border-bio-500/50 text-bio-400 flex items-center justify-center font-black relative z-10 shadow-[0_0_15px_rgba(79,70,229,0.3)]">3</div>
-                                    <div class="pt-2">
-                                        <h4 class="text-sm font-black text-white uppercase tracking-widest mb-2">Identifiez le prélèvement</h4>
-                                        <p class="text-slate-400 text-xs leading-relaxed font-medium">Collez le QR code fourni sur le sachet. Vérifiez qu'il reste lisible et intact.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Protection Image Card -->
-                        <div class="relative rounded-[2.5rem] overflow-hidden border border-slate-800 shadow-2xl group min-h-[360px]">
-                            <img src="{{ asset('images/how_it_works.png') }}" alt="Protection Échantillon" class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-110 transition duration-700 opacity-60">
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
-                            
-                            <div class="absolute inset-0 p-8 flex flex-col justify-end">
-                                <span class="inline-flex w-fit px-3 py-1 bg-white/10 backdrop-blur-md rounded-lg text-white text-[9px] font-black uppercase tracking-widest border border-white/20 mb-4">
-                                    Sécurité
-                                </span>
-                                <h4 class="text-2xl font-black font-outfit text-white uppercase italic tracking-tight mb-2">Protégez votre échantillon</h4>
-                                <p class="text-xs text-slate-300 font-medium">Utilisez des sacs propres et un colis rigide pour éviter toute contamination ou détérioration durant le transport.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Expédition & réception -->
-                    <div class="bg-slate-900/60 p-8 sm:p-10 rounded-[2.5rem] shadow-2xl border border-slate-800 backdrop-blur-xl group relative overflow-hidden">
-                        <div class="absolute inset-0 bg-[linear-gradient(to_right,#4f46e50d_1px,transparent_1px),linear-gradient(to_bottom,#4f46e50d_1px,transparent_1px)] bg-[size:2rem_2rem] opacity-20"></div>
-                        <div class="relative z-10">
-                            <h3 class="text-2xl font-black font-outfit text-white mb-6 uppercase italic tracking-tight">Expédition & Réception</h3>
-                            
-                            <div class="text-slate-400 text-sm leading-relaxed font-medium space-y-4 mb-10 max-w-3xl">
-                                <p>Envoyez votre colis via un transporteur ou déposez-le directement dans notre centre en Algérie. Les analyses (Sexage, Pathogènes ou Génotypage) sont lancées dès réception.</p>
-                                <p>Assurez-vous de bien identifier chaque support biologique sur les sachets zip. Les délais moyens de nos diagnostics certifiés sont de <strong class="text-white font-bold">24h à 72h avec une précision de 99,9%</strong>.</p>
-                            </div>
-
-                            <div class="grid gap-6 sm:grid-cols-2">
-                                <!-- A faire -->
-                                <div class="rounded-3xl bg-emerald-500/5 p-6 border border-emerald-500/20">
-                                    <div class="flex items-center gap-3 mb-5">
-                                        <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                                        </div>
-                                        <p class="text-xs font-black text-white uppercase tracking-widest">À faire</p>
-                                    </div>
-                                    <ul class="space-y-3">
-                                        @foreach(['Conserver au sec', 'Suivre la fiche de prélèvement', 'Vérifier le QR code'] as $do)
-                                        <li class="flex items-start gap-3 text-emerald-200/70 text-xs font-bold uppercase tracking-wide">
-                                            <span class="mt-1 w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-                                            {{ $do }}
-                                        </li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                                
-                                <!-- A eviter -->
-                                <div class="rounded-3xl bg-rose-500/5 p-6 border border-rose-500/20">
-                                    <div class="flex items-center gap-3 mb-5">
-                                        <div class="w-8 h-8 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                        </div>
-                                        <p class="text-xs font-black text-white uppercase tracking-widest">À éviter</p>
-                                    </div>
-                                    <ul class="space-y-3">
-                                        @foreach(['Chaleur excessive', 'Sachet humide', 'QR code plié'] as $dont)
-                                        <li class="flex items-start gap-3 text-rose-200/70 text-xs font-bold uppercase tracking-wide">
-                                            <span class="mt-1 w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0"></span>
-                                            {{ $dont }}
-                                        </li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            </div>
+                                @endforeach
+                            </ul>
                         </div>
                     </div>
                 </div>
 
-                <!-- AI Setup & Support Right Sidebar -->
-                <div class="space-y-8" x-data="{
-                        draft: '',
-                        loading: false,
-                        messages: [
-                            { id: 1, role: 'assistant', text: 'Bienvenue sur le support GenDer Lab. Posez une question sur une espèce, le prélèvement (Plume, Sang, Coquille), les tarifs ou vos analyses en cours.' }
-                        ],
-                        async send() {
-                            const question = this.draft.trim();
-                            if (!question || this.loading) return;
-                            this.messages.push({ id: Date.now(), role: 'user', text: question });
-                            this.draft = '';
-                            this.loading = true;
-                            try {
-                                const res = await fetch('{{ route('client.assistant') }}', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'Accept': 'application/json',
-                                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                    },
-                                    body: JSON.stringify({ question })
-                                });
-                                const data = await res.json();
-                                this.messages.push({ id: Date.now() + 1, role: 'assistant', text: data.reply || 'Réponse indisponible.' });
-                            } catch (e) {
-                                this.messages.push({ id: Date.now() + 1, role: 'assistant', text: 'Erreur réseau lors de la connexion au serveur.' });
-                            } finally {
-                                this.loading = false;
-                                this.$nextTick(() => {
-                                    this.$refs.messages.scrollTop = this.$refs.messages.scrollHeight;
-                                });
-                            }
-                        }
-                    }">
-                    
-                    <!-- Assistant IA Card -->
-                    <div class="bg-indigo-950/80 rounded-[2.5rem] shadow-2xl border border-indigo-500/20 p-6 text-white overflow-hidden relative group backdrop-blur-2xl">
-                        <div class="absolute -top-10 -right-10 w-48 h-48 bg-bio-500/20 rounded-full blur-[60px] group-hover:bg-bio-400/30 transition duration-700"></div>
-                        <div class="absolute -bottom-10 -left-10 w-48 h-48 bg-purple-500/20 rounded-full blur-[60px] group-hover:bg-purple-400/30 transition duration-700"></div>
-                        
-                        <div class="relative z-10 flex flex-col h-[520px]">
-                            <!-- Header -->
-                            <div class="flex items-center gap-4 mb-6 pb-6 border-b border-white/5">
-                                <div class="w-12 h-12 bg-gradient-to-br from-bio-400 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-bio-500/20 relative">
-                                    <div class="absolute inset-0 rounded-2xl bg-white/20 animate-pulse"></div>
-                                    <svg class="w-6 h-6 text-white relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                                </div>
-                                <div>
-                                    <h3 class="font-black font-outfit text-lg uppercase italic tracking-tight hidden lg:block">Assistant Labo</h3>
-                                    <h3 class="font-black font-outfit text-lg uppercase italic tracking-tight lg:hidden">Assistant de laboratoire</h3>
-                                    <div class="flex items-center gap-2 mt-1">
-                                        <div class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></div>
-                                        <p class="text-[9px] text-bio-400 font-bold uppercase tracking-widest">En ligne • IA Biologiste</p>
-                                    </div>
-                                </div>
+                <!-- Dedicated Video Tutorial Section -->
+                <div class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white border border-indigo-500/25 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+                        <div>
+                            <div class="inline-flex items-center gap-2 text-cyan-300 text-[11px] font-bold uppercase tracking-widest mb-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                Tutoriel Vidéo
                             </div>
-                            
-                            <!-- Messages -->
-                            <div x-ref="messages" x-init="$watch('messages', () => { $nextTick(() => { $refs.messages.scrollTop = $refs.messages.scrollHeight; }); })" class="flex-1 overflow-y-auto space-y-5 mb-6 pr-2 custom-scrollbar">
-                                <template x-for="message in messages" :key="message.id">
-                                    <div class="flex w-full" :class="message.role === 'user' ? 'justify-end' : 'justify-start'">
-                                        <div :class="message.role === 'user' ? 
-                                            'bg-gradient-to-br from-bio-600 to-indigo-600 p-4 rounded-2xl rounded-tr-sm text-sm text-white border border-white/10 shadow-lg shadow-bio-900/50 max-w-[85%]' : 
-                                            'bg-slate-900/80 backdrop-blur-md p-4 rounded-2xl rounded-tl-sm text-sm text-slate-300 border border-slate-700 max-w-[85%]'" 
-                                            class="font-medium leading-relaxed shadow-sm break-words" x-text="message.text"></div>
-                                    </div>
-                                </template>
-                            </div>
-                            
-                            <!-- Input -->
-                            <div class="mt-auto relative z-20">
-                                <div class="relative flex items-center">
-                                    <input x-model="draft" @keydown.enter.prevent="send()" type="text" placeholder="Posez votre question..." class="w-full bg-slate-900/80 border border-slate-700/80 rounded-2xl py-4 pl-5 pr-14 text-sm text-white focus:outline-none focus:border-bio-500 focus:ring-1 focus:ring-bio-500 transition placeholder:text-slate-500 font-medium backdrop-blur-md shadow-inner">
-                                    <button @click="send()" type="button" class="absolute right-2 w-10 h-10 bg-white hover:bg-slate-200 rounded-xl flex items-center justify-center text-slate-900 transition-all duration-300 transform active:scale-95 shadow-md">
-                                        <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path></svg>
-                                    </button>
+                            <h3 class="text-xl sm:text-2xl font-black font-outfit text-white tracking-tight">
+                                Démonstration pas à pas du prélèvement
+                            </h3>
+                        </div>
+                        @if($tutorialVideoPath)
+                            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-xs font-bold w-fit">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                Vidéo disponible
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-300 text-xs font-bold w-fit">
+                                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                Emplacement prêt • Vidéo à venir
+                            </span>
+                        @endif
+                    </div>
+
+                    <!-- 16:9 Video Frame -->
+                    <div class="relative aspect-video w-full rounded-2xl overflow-hidden border border-white/15 bg-slate-950 shadow-inner">
+                        @if($tutorialVideoPath)
+                            <video controls playsinline preload="metadata"
+                                   class="w-full h-full object-contain bg-black">
+                                <source src="{{ $tutorialVideoPath }}" type="video/mp4">
+                                Votre navigateur ne supporte pas la lecture vidéo.
+                            </video>
+                        @else
+                            <img src="{{ asset('images/how_it_works.png') }}"
+                                 alt="Aperçu tutoriel prélèvement GenDer Lab"
+                                 class="absolute inset-0 w-full h-full object-cover opacity-30">
+                            <div class="absolute inset-0 bg-gradient-to-br from-slate-950/85 via-slate-900/80 to-indigo-950/85 flex flex-col items-center justify-center p-6 text-center">
+                                <div class="w-16 h-16 rounded-full bg-cyan-400/20 border border-cyan-400/45 flex items-center justify-center mb-4 shadow-[0_0_28px_rgba(34,211,238,0.25)]">
+                                    <svg class="w-7 h-7 text-cyan-300 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                 </div>
+                                <p class="font-outfit font-bold text-white text-base sm:text-lg mb-1">
+                                    Espace réservé au tutoriel vidéo GenDer Lab
+                                </p>
+                                <p class="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">
+                                    La vidéo explicative (geste de prélèvement des plumes, mise en sachet et collage du QR BioTag) s'affichera ici automatiquement.
+                                </p>
                             </div>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Interactive Protocol by Support + Packaging Card -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" x-data="{ activeGuide: 'feather' }">
+
+                    <!-- Protocol Tabs -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+                        <h3 class="text-lg font-black font-outfit text-slate-900 mb-4">Protocole par support</h3>
+
+                        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200 mb-5">
+                            <button type="button" @click="activeGuide = 'feather'"
+                                    :class="activeGuide === 'feather' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                                    class="py-2 px-3 rounded-lg text-xs font-bold transition">
+                                Plume
+                            </button>
+                            <button type="button" @click="activeGuide = 'blood'"
+                                    :class="activeGuide === 'blood' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                                    class="py-2 px-3 rounded-lg text-xs font-bold transition">
+                                Sang
+                            </button>
+                            <button type="button" @click="activeGuide = 'eggshell'"
+                                    :class="activeGuide === 'eggshell' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                                    class="py-2 px-3 rounded-lg text-xs font-bold transition">
+                                Coquille
+                            </button>
+                        </div>
+
+                        <!-- Feather -->
+                        <div x-show="activeGuide === 'feather'" class="space-y-3.5">
+                            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                                <p class="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider mb-1">Recommandé • Non invasif</p>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    Prélevez <strong>3 à 4 plumes pectorales ou ventrales</strong> arrachées délicatement avec leur bulbe (calamus) intact.
+                                </p>
+                            </div>
+                            <ul class="space-y-2 text-xs text-slate-600">
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Ne coupez jamais la plume aux ciseaux (le bulbe contient l'ADN).</li>
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Ne touchez pas la base avec les doigts ; utilisez une pince propre.</li>
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Glissez directement dans un sachet zip individuel étiqueté.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Blood -->
+                        <div x-show="activeGuide === 'blood'" x-cloak class="space-y-3.5">
+                            <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
+                                <p class="text-[11px] font-extrabold text-sky-700 uppercase tracking-wider mb-1">Carte FTA / Buvard</p>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    Déposez <strong>1 à 2 gouttes de sang</strong> sur papier buvard stérile ou carte FTA dédiée.
+                                </p>
+                            </div>
+                            <ul class="space-y-2 text-xs text-slate-600">
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Laissez sécher 10 minutes à l'air libre, à l'abri de la poussière.</li>
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Ne fermez jamais le sachet tant que le buvard est humide.</li>
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Isolez chaque oiseau dans un sachet séparé avec son QR BioTag.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Eggshell -->
+                        <div x-show="activeGuide === 'eggshell'" x-cloak class="space-y-3.5">
+                            <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
+                                <p class="text-[11px] font-extrabold text-indigo-700 uppercase tracking-wider mb-1">Dès l'éclosion</p>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    Récupérez un fragment de coquille contenant la <strong>membrane interne sèche</strong> juste après la naissance.
+                                </p>
+                            </div>
+                            <ul class="space-y-2 text-xs text-slate-600">
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Vérifiez que la membrane fine blanche reste collée à la coquille.</li>
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Laissez sécher naturellement avant de fermer le tube ou sachet.</li>
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Évitez tout mélange entre œufs d'un même nid.</li>
+                            </ul>
                         </div>
                     </div>
 
-                    <!-- Support GenDer Lab Card -->
-                    <div class="bg-slate-900/60 rounded-[2.5rem] border border-slate-800 shadow-2xl p-8 backdrop-blur-xl group relative overflow-hidden">
-                        <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-bl-full group-hover:bg-indigo-500/20 transition-all duration-500"></div>
-                        <div class="relative z-10">
-                            <h4 class="text-xl font-black font-outfit text-white mb-5 uppercase italic tracking-tight">Support GenDer Lab</h4>
-                            <p class="text-slate-400 text-xs leading-relaxed mb-8 font-medium">Un doute sur l'extraction d'une plume, d'une goutte de sang ou d'une coquille ? Notre équipe de biologistes locaux est à votre écoute pour une aide sur-mesure avant votre envoi.</p>
-                            
-                            <div class="space-y-4">
-                                @foreach([
-                                    'Support par chat disponible 7j/7.',
-                                    'Réponse en moins de 2 heures pour les prélèvements urgents.',
-                                    'Accès direct à vos instructions depuis votre dashboard.'
-                                ] as $supportFeature)
-                                <div class="flex gap-4 items-start bg-slate-800/30 p-3 rounded-2xl border border-slate-800">
-                                    <span class="mt-1 w-2 h-2 rounded-full bg-bio-500 shrink-0 shadow-[0_0_10px_rgba(79,70,229,0.5)]"></span>
-                                    <p class="text-[11px] text-slate-300 font-bold uppercase tracking-widest leading-relaxed">{{ $supportFeature }}</p>
-                                </div>
+                    <!-- Protection Image Card -->
+                    <div class="relative rounded-3xl overflow-hidden border border-slate-200 shadow-sm min-h-[300px] group">
+                        <img src="{{ asset('images/emballage_tracabilite.jpg') }}" alt="Emballage sécurisé et traçabilité QR BioTag" class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
+                        <div class="absolute inset-0 p-6 flex flex-col justify-end">
+                            <span class="inline-flex w-fit px-2.5 py-1 bg-white/15 backdrop-blur-md rounded-lg text-white text-[10px] font-bold uppercase tracking-widest border border-white/20 mb-2.5">
+                                Emballage &amp; Traçabilité
+                            </span>
+                            <h4 class="text-xl font-black font-outfit text-white tracking-tight mb-1.5">Protégez chaque prélèvement</h4>
+                            <p class="text-xs text-slate-200 leading-relaxed">
+                                Utilisez un sachet zip propre par oiseau, joignez le QR BioTag imprimé et envoyez le tout dans une enveloppe rigide.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Do's & Don'ts -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                        <h3 class="text-xl font-black font-outfit text-slate-900">Expédition &amp; Réception</h3>
+                        <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full w-fit">Laboratoire Algérie • 24h à 72h</span>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                        Envoyez votre colis via un transporteur ou déposez-le directement au laboratoire. Les analyses (Sexage ADN, Parenté ou Bilan Pathogènes) démarrent dès réception.
+                    </p>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="rounded-2xl bg-emerald-50/70 p-5 border border-emerald-200">
+                            <div class="flex items-center gap-2.5 mb-3.5">
+                                <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <p class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">À faire</p>
+                            </div>
+                            <ul class="space-y-2">
+                                @foreach(['Conserver les prélèvements au sec', 'Un sachet individuel par oiseau', 'Joindre ou coller le QR BioTag lisible'] as $do)
+                                    <li class="flex items-start gap-2 text-emerald-900 text-xs font-semibold">
+                                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
+                                        {{ $do }}
+                                    </li>
                                 @endforeach
+                            </ul>
+                        </div>
+
+                        <div class="rounded-2xl bg-rose-50/70 p-5 border border-rose-200">
+                            <div class="flex items-center gap-2.5 mb-3.5">
+                                <span class="w-7 h-7 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </span>
+                                <p class="text-xs font-extrabold text-rose-900 uppercase tracking-wider">À éviter</p>
                             </div>
+                            <ul class="space-y-2">
+                                @foreach(['Plumes ramassées au sol ou sans bulbe', 'Sachet humide ou fermé avant séchage', 'Exposition directe à la chaleur / soleil'] as $dont)
+                                    <li class="flex items-start gap-2 text-rose-900 text-xs font-semibold">
+                                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-rose-600 shrink-0"></span>
+                                        {{ $dont }}
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
                     </div>
-
                 </div>
             </div>
-            
+
+            <!-- Right Sidebar (4 cols): Assistant Labo & Support Direct -->
+            <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-6" x-data="{
+                    draft: '',
+                    loading: false,
+                    messages: [
+                        { id: 1, role: 'assistant', text: 'Bienvenue sur le support GenDer Lab. Posez une question sur une espèce, le prélèvement (Plume, Sang, Coquille), les tarifs ou vos analyses en cours.' }
+                    ],
+                    async send(preset = null) {
+                        const question = (preset !== null ? preset : this.draft).trim();
+                        if (!question || this.loading) return;
+                        this.messages.push({ id: Date.now(), role: 'user', text: question });
+                        if (preset === null) this.draft = '';
+                        this.loading = true;
+                        try {
+                            const res = await fetch('{{ route('client.assistant') }}', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                },
+                                body: JSON.stringify({ question })
+                            });
+                            const data = await res.json();
+                            this.messages.push({ id: Date.now() + 1, role: 'assistant', text: data.reply || 'Réponse indisponible.' });
+                        } catch (e) {
+                            this.messages.push({ id: Date.now() + 1, role: 'assistant', text: 'Erreur réseau lors de la connexion au serveur.' });
+                        } finally {
+                            this.loading = false;
+                            this.$nextTick(() => {
+                                this.$refs.messages.scrollTop = this.$refs.messages.scrollHeight;
+                            });
+                        }
+                    }
+                }">
+
+                <!-- Assistant Labo Card -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col h-[520px]">
+                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <h4 class="font-bold text-slate-900 text-sm">Assistant Labo en ligne</h4>
+                        </div>
+                        <span class="text-[11px] font-mono text-slate-400">Base SQL</span>
+                    </div>
+
+                    <!-- Quick chips -->
+                    <div class="flex flex-wrap gap-1.5 mb-3">
+                        @foreach(['Protocole plume', 'Tarifs', 'Délais', 'Mon statut'] as $chip)
+                            <button type="button" @click="send('{{ $chip }}')" :disabled="loading"
+                                    class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-[11px] font-semibold text-slate-700 hover:text-indigo-700 transition">
+                                {{ $chip }}
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <!-- Messages -->
+                    <div x-ref="messages" x-init="$watch('messages', () => { $nextTick(() => { $refs.messages.scrollTop = $refs.messages.scrollHeight; }); })"
+                         class="flex-1 overflow-y-auto space-y-3 mb-4 pr-1 custom-scrollbar">
+                        <template x-for="message in messages" :key="message.id">
+                            <div class="flex w-full" :class="message.role === 'user' ? 'justify-end' : 'justify-start'">
+                                <div :class="message.role === 'user'
+                                    ? 'bg-indigo-600 text-white px-3.5 py-2.5 rounded-2xl rounded-tr-sm text-xs max-w-[85%]'
+                                    : 'bg-slate-100 text-slate-700 px-3.5 py-2.5 rounded-2xl rounded-tl-sm text-xs max-w-[88%]'"
+                                     class="leading-relaxed break-words" x-text="message.text"></div>
+                            </div>
+                        </template>
+                        <div x-show="loading" x-cloak class="flex justify-start">
+                            <div class="bg-slate-100 text-slate-500 px-3.5 py-2 rounded-2xl text-xs animate-pulse">
+                                Recherche en cours...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input -->
+                    <div class="mt-auto">
+                        <div class="relative flex items-center">
+                            <input x-model="draft" @keydown.enter.prevent="send()" type="text"
+                                   placeholder="Ex: Ara, plume, tarifs, mon statut..."
+                                   class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pl-4 pr-12 text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
+                            <button @click="send()" type="button" :disabled="loading"
+                                    class="absolute right-1.5 w-8 h-8 bg-slate-900 hover:bg-indigo-700 rounded-lg flex items-center justify-center text-white transition">
+                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Support Direct Labo -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+                    <h4 class="text-base font-black font-outfit text-slate-900 mb-1.5">Support Direct Labo</h4>
+                    <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                        Un doute avant votre prélèvement ? Notre équipe de biologistes est à votre écoute.
+                    </p>
+
+                    <div class="space-y-2.5">
+                        <a href="tel:0669084702"
+                           class="flex items-center gap-3 bg-slate-50 hover:bg-indigo-50/60 p-3 rounded-xl border border-slate-200 transition">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                            </span>
+                            <div>
+                                <p class="text-[10px] text-slate-500 uppercase font-bold">Téléphone Labo</p>
+                                <p class="text-xs font-bold text-slate-900">0669 08 47 02</p>
+                            </div>
+                        </a>
+                        <a href="mailto:info.genderlab.dz@gmail.com"
+                           class="flex items-center gap-3 bg-slate-50 hover:bg-emerald-50/60 p-3 rounded-xl border border-slate-200 transition">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-[10px] text-slate-500 uppercase font-bold">E-mail</p>
+                                <p class="text-xs font-bold text-slate-900 truncate">info.genderlab.dz@gmail.com</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </div>
 
     <style>
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 5px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.5);
-            border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(79, 70, 229, 0.3);
-            border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: rgba(79, 70, 229, 0.6);
-        }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </x-app-layout>

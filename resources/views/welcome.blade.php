@@ -288,24 +288,20 @@
     </a>
 
     <!-- NAVIGATION -->
-    <header class="sticky top-0 z-50 transition-all duration-300"
+    <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
             :class="scrolled ? 'lg:pt-3 lg:px-6' : ''">
-        <div class="relative mx-auto transition-all duration-300 backdrop-blur-2xl"
+        <div class="relative mx-auto transition-all duration-300 backdrop-blur-2xl bg-gradient-to-r from-white/95 via-[#eef6fc]/95 to-[#eef8ea]/95"
              :class="scrolled
-                ? 'max-w-7xl bg-[#040D1C]/90 lg:rounded-2xl border-b lg:border border-cyan-400/25 shadow-[0_20px_50px_-15px_rgba(6,182,212,0.28)]'
-                : 'w-full bg-[#030914]/75 border-b border-white/10'">
-
-            <!-- Top luminous accent hairline -->
-            <div class="h-[2px] w-full bg-gradient-to-r from-brand-400 via-cyan-400 to-bio-500 opacity-90 transition-all duration-300"
-                 :class="scrolled ? 'lg:rounded-t-2xl' : ''"></div>
+                ? 'max-w-7xl lg:rounded-2xl border-b lg:border border-slate-200/90 shadow-[0_20px_50px_-15px_rgba(13,91,158,0.18)]'
+                : 'w-full border-b border-slate-200/80'">
 
             <div class="max-w-7xl mx-auto px-4 sm:px-6 h-[4.5rem] sm:h-20 flex items-center justify-between gap-4">
                 <!-- Brand Logo -->
                 <a href="/"
-                   class="inline-flex items-center gap-3 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-xl group py-1">
+                   class="inline-flex items-center gap-3 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D5B9E] rounded-xl group py-1">
                     <img src="{{ asset('images/logo.png') }}"
                          alt="GenDer Lab"
-                         class="h-12 sm:h-14 w-auto object-contain drop-shadow-[0_0_16px_rgba(34,211,238,0.18)] transition-transform duration-300 group-hover:scale-[1.04]">
+                         class="h-12 sm:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.04]">
                 </a>
 
                 <!-- Centered Pill Navigation Dock (Desktop) -->
@@ -320,13 +316,13 @@
                     ];
                 @endphp
                 <nav aria-label="Navigation principale"
-                     class="hidden lg:flex items-center gap-1 p-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md">
+                     class="hidden lg:flex items-center gap-1 p-1.5 rounded-full bg-slate-100/90 border border-slate-200/80">
                     @foreach($navLinks as $link)
                         <a href="#{{ $link['id'] }}"
                            @click="activeSection = '{{ $link['id'] }}'"
                            :class="activeSection === '{{ $link['id'] }}'
-                               ? 'bg-gradient-to-r from-cyan-500/20 to-emerald-500/15 text-cyan-200 border-cyan-400/35 shadow-[0_0_18px_rgba(34,211,238,0.18)]'
-                               : 'text-slate-300 border-transparent hover:text-white hover:bg-white/[0.06]'"
+                               ? 'bg-white text-[#0D5B9E] border-[#0D5B9E]/25 shadow-sm'
+                               : 'text-slate-700 border-transparent hover:text-[#0F3A5E] hover:bg-white/80'"
                            class="px-3.5 py-1.5 rounded-full text-[13px] font-semibold border transition-all duration-200 whitespace-nowrap">
                             {{ $link['label'] }}
                         </a>
@@ -337,20 +333,20 @@
                 <div class="hidden lg:flex items-center gap-2.5 shrink-0">
                     @auth
                         <a href="{{ route('dashboard') }}"
-                           class="nav-cta-shine btn-3d-primary inline-flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-[#030914] font-extrabold text-sm px-5 py-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#030914] whitespace-nowrap">
-                            <span class="w-2 h-2 rounded-full bg-emerald-950 animate-pulse"></span>
+                           class="nav-cta-shine inline-flex items-center gap-2 bg-gradient-to-r from-[#0D5B9E] to-[#5A9B38] hover:from-[#0b4f8a] hover:to-[#4e8a30] text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D5B9E] focus-visible:ring-offset-2 whitespace-nowrap transition">
+                            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
                             Mon espace
                         </a>
                     @else
                         <a href="{{ route('login') }}"
-                           class="btn-3d-glass inline-flex items-center gap-2 text-sm font-semibold text-slate-200 hover:text-white px-4 py-2 rounded-full border border-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 whitespace-nowrap">
-                            <svg class="w-4 h-4 text-cyan-300" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-[#0F3A5E] px-4 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D5B9E] whitespace-nowrap transition">
+                            <svg class="w-4 h-4 text-[#0D5B9E]" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
                             </svg>
                             Connexion
                         </a>
                         <a href="{{ route('register') }}"
-                           class="nav-cta-shine btn-3d-primary group inline-flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-[#030914] font-extrabold text-sm px-5 py-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#030914] whitespace-nowrap">
+                           class="nav-cta-shine group inline-flex items-center gap-2 bg-gradient-to-r from-[#0D5B9E] to-[#5A9B38] hover:from-[#0b4f8a] hover:to-[#4e8a30] text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D5B9E] focus-visible:ring-offset-2 whitespace-nowrap transition">
                             S'inscrire
                             <svg class="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
@@ -364,22 +360,15 @@
                         @click="mobileMenu = !mobileMenu"
                         :aria-expanded="mobileMenu.toString()"
                         aria-label="Ouvrir le menu"
-                        class="lg:hidden inline-flex items-center gap-2 px-3 py-2 rounded-xl text-slate-200 hover:text-white bg-white/[0.04] hover:bg-white/10 border border-white/15 transition">
+                        class="lg:hidden inline-flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:text-[#0F3A5E] bg-slate-100 hover:bg-slate-200/70 border border-slate-200 transition">
                     <span class="text-xs font-semibold tracking-wide" x-text="mobileMenu ? 'Fermer' : 'Menu'"></span>
-                    <svg x-show="!mobileMenu" class="w-5 h-5 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg x-show="!mobileMenu" class="w-5 h-5 text-[#0D5B9E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
-                    <svg x-show="mobileMenu" x-cloak class="w-5 h-5 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg x-show="mobileMenu" x-cloak class="w-5 h-5 text-[#0D5B9E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
-            </div>
-
-            <!-- Scroll Progress Hairline -->
-            <div class="h-[2px] w-full bg-white/[0.04] overflow-hidden"
-                 :class="scrolled ? 'lg:rounded-b-2xl' : ''">
-                <div class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-bio-500 transition-[width] duration-75 ease-out"
-                     :style="'width: ' + scrollProgress + '%'"></div>
             </div>
 
             <!-- Mobile / Tablet drawer -->
@@ -390,32 +379,32 @@
                  x-transition:leave="transition ease-in duration-150"
                  x-transition:leave-start="opacity-100 translate-y-0"
                  x-transition:leave-end="opacity-0 -translate-y-2"
-                 class="lg:hidden border-t border-white/10 bg-[#051022]/95 backdrop-blur-2xl px-4 py-5 space-y-4">
+                 class="lg:hidden border-t border-slate-200 bg-white/98 backdrop-blur-2xl px-4 py-5 space-y-4">
                 <div class="grid grid-cols-2 gap-2.5">
                     @foreach($navLinks as $link)
                         <a @click="activeSection = '{{ $link['id'] }}'; mobileMenu = false"
                            href="#{{ $link['id'] }}"
                            :class="activeSection === '{{ $link['id'] }}'
-                               ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200'
-                               : 'bg-white/[0.03] border-white/10 text-slate-200 hover:border-white/25'"
+                               ? 'bg-[#0D5B9E]/10 border-[#0D5B9E]/35 text-[#0D5B9E]'
+                               : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'"
                            class="px-3.5 py-2.5 rounded-xl border text-sm font-semibold flex items-center justify-between transition">
                             <span>{{ $link['label'] }}</span>
-                            <span class="w-1.5 h-1.5 rounded-full" :class="activeSection === '{{ $link['id'] }}' ? 'bg-cyan-400' : 'bg-white/20'"></span>
+                            <span class="w-1.5 h-1.5 rounded-full" :class="activeSection === '{{ $link['id'] }}' ? 'bg-[#0D5B9E]' : 'bg-slate-300'"></span>
                         </a>
                     @endforeach
                 </div>
 
-                <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                    <a href="tel:0669084702" class="inline-flex items-center justify-center gap-2 text-xs text-slate-300 hover:text-cyan-300 py-2 px-3 rounded-xl bg-white/[0.03] border border-white/10">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <a href="tel:0669084702" class="inline-flex items-center justify-center gap-2 text-xs text-slate-700 hover:text-[#0D5B9E] py-2 px-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="w-2 h-2 rounded-full bg-[#5A9B38]"></span>
                         Labo Algérie · 0669 08 47 02
                     </a>
                     <div class="flex gap-2.5 flex-1 sm:flex-initial">
                         @auth
-                            <a href="{{ route('dashboard') }}" class="w-full text-center bg-gradient-to-r from-cyan-500 to-bio-600 text-white font-semibold text-sm px-4 py-2.5 rounded-xl">Mon espace</a>
+                            <a href="{{ route('dashboard') }}" class="w-full text-center bg-gradient-to-r from-[#0D5B9E] to-[#5A9B38] text-white font-semibold text-sm px-4 py-2.5 rounded-xl">Mon espace</a>
                         @else
-                            <a href="{{ route('login') }}" class="flex-1 text-center border border-white/15 text-slate-200 font-semibold text-sm px-4 py-2.5 rounded-xl">Connexion</a>
-                            <a href="{{ route('register') }}" class="flex-1 text-center bg-gradient-to-r from-cyan-500 to-bio-600 text-white font-semibold text-sm px-4 py-2.5 rounded-xl">S'inscrire</a>
+                            <a href="{{ route('login') }}" class="flex-1 text-center border border-slate-300 text-slate-700 font-semibold text-sm px-4 py-2.5 rounded-xl bg-white">Connexion</a>
+                            <a href="{{ route('register') }}" class="flex-1 text-center bg-gradient-to-r from-[#0D5B9E] to-[#5A9B38] text-white font-semibold text-sm px-4 py-2.5 rounded-xl">S'inscrire</a>
                         @endauth
                     </div>
                 </div>
@@ -423,7 +412,7 @@
         </div>
     </header>
 
-    <main id="main-content" class="overflow-x-clip">
+    <main id="main-content" class="overflow-x-clip pt-[4.5rem] sm:pt-20">
     <!-- HERO -->
     <section class="lab-backdrop relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
         <!-- Ambient glow orbs -->
@@ -1244,7 +1233,7 @@
         <div class="max-w-7xl mx-auto px-5 sm:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-10">
                 <div class="md:col-span-2">
-                    <img src="{{ asset('images/logo.png') }}" alt="GenDer Lab" loading="lazy" decoding="async" class="h-16 sm:h-20 w-auto mb-5 object-contain">
+                    <img src="{{ asset('images/logo.png') }}" alt="GenDer Lab" loading="lazy" decoding="async" style="filter: drop-shadow(0 0 3px rgba(255,255,255,0.95)) drop-shadow(0 0 14px rgba(255,255,255,0.8));" class="h-16 sm:h-20 w-auto mb-5 object-contain">
                     <p class="text-slate-400 text-sm leading-relaxed max-w-md">
                         Plateforme de sexage ADN et de détection de pathogènes pour oiseaux de compagnie, psittacidés, rapaces et volailles. Rapports certifiés et données sécurisées.
                     </p>
