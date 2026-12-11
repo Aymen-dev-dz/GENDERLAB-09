@@ -440,8 +440,8 @@
                     </div>
 
                     <h1 class="hero-animate hero-delay-2 font-outfit font-extrabold text-4xl sm:text-5xl xl:text-[3.5rem] text-white leading-[1.08] tracking-tight text-balance mb-6">
-                        GenDer Lab, le
-                        <span class="gradient-accent">sexage ADN &amp; diagnostic aviaire</span>
+                        GenDer Lab, le laboratoire de
+                        <span class="gradient-accent">sexage et diagnostic moléculaire</span>
                         de référence.
                     </h1>
 
@@ -463,11 +463,7 @@
                     </div>
 
                     <!-- Consistent key metrics -->
-                    <dl class="hero-animate hero-delay-4 grid grid-cols-3 gap-4 sm:gap-6 pt-8 border-t border-white/10 max-w-xl tabular-nums">
-                        <div>
-                            <dt class="text-xs text-slate-400 font-medium">Espèces analysées</dt>
-                            <dd class="font-outfit font-extrabold text-2xl sm:text-3xl text-white mt-1">1 200+</dd>
-                        </div>
+                    <dl class="hero-animate hero-delay-4 grid grid-cols-2 gap-6 sm:gap-10 pt-8 border-t border-white/10 max-w-md tabular-nums">
                         <div>
                             <dt class="text-xs text-slate-400 font-medium">Précision PCR</dt>
                             <dd class="font-outfit font-extrabold text-2xl sm:text-3xl text-emerald-400 mt-1">99,9%</dd>
@@ -871,15 +867,37 @@
                     @foreach($steps as $sIdx => $step)
                         <button type="button"
                                 @click="jumpStep({{ $sIdx }})"
-                                :class="photos[active].step === {{ $sIdx }} ? 'border-cyan-400/50 bg-[#0D1E38] shadow-lg shadow-cyan-500/10' : 'border-white/10 bg-[#0A1628] hover:border-white/20'"
-                                class="w-full text-left p-5 rounded-2xl border flex gap-5 items-start transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer">
-                            <div :class="photos[active].step === {{ $sIdx }} ? 'bg-cyan-400 text-[#030914] border-cyan-300' : 'bg-cyan-500/15 text-cyan-300 border-cyan-400/25'"
-                                 class="w-12 h-12 rounded-xl border flex items-center justify-center font-outfit font-extrabold text-lg tabular-nums shrink-0 transition-colors duration-300">
+                                @mouseenter="paused = true; jumpStep({{ $sIdx }})"
+                                @mouseleave="paused = false"
+                                :class="photos[active].step === {{ $sIdx }}
+                                    ? 'border-cyan-400/60 bg-[#0D1E38] shadow-[0_18px_40px_-15px_rgba(34,211,238,0.28)] translate-x-1'
+                                    : 'border-white/10 bg-[#0A1628] hover:border-cyan-400/45 hover:bg-[#0E2240] hover:-translate-y-1 hover:translate-x-1.5 hover:shadow-[0_18px_40px_-15px_rgba(34,211,238,0.22)]'"
+                                class="group spotlight-3d relative overflow-hidden w-full text-left p-5 rounded-2xl border flex gap-5 items-start transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer">
+                            <!-- Left animated accent bar -->
+                            <span aria-hidden="true"
+                                  :class="photos[active].step === {{ $sIdx }} ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50 group-hover:opacity-100 group-hover:scale-y-100'"
+                                  class="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-gradient-to-b from-[#4de12f] via-cyan-400 to-blue-500 transition-all duration-300 origin-center"></span>
+
+                            <div :class="photos[active].step === {{ $sIdx }}
+                                    ? 'bg-cyan-400 text-[#030914] border-cyan-300 shadow-lg shadow-cyan-400/30 scale-105'
+                                    : 'bg-cyan-500/15 text-cyan-300 border-cyan-400/25 group-hover:bg-cyan-400 group-hover:text-[#030914] group-hover:border-cyan-300 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-cyan-400/30'"
+                                 class="w-12 h-12 rounded-xl border flex items-center justify-center font-outfit font-extrabold text-lg tabular-nums shrink-0 transition-all duration-300">
                                 {{ $step['num'] }}
                             </div>
-                            <div>
-                                <h3 class="text-white font-outfit font-bold text-lg mb-1">{{ $step['title'] }}</h3>
-                                <p class="text-slate-400 text-sm leading-relaxed">{{ $step['desc'] }}</p>
+
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <h3 :class="photos[active].step === {{ $sIdx }} ? 'text-cyan-200' : 'text-white group-hover:text-cyan-200'"
+                                        class="font-outfit font-bold text-lg transition-colors duration-300">
+                                        {{ $step['title'] }}
+                                    </h3>
+                                    <svg :class="photos[active].step === {{ $sIdx }} ? 'opacity-100 translate-x-0 text-cyan-300' : 'opacity-0 -translate-x-2 text-cyan-300 group-hover:opacity-100 group-hover:translate-x-0'"
+                                         class="w-4 h-4 shrink-0 transition-all duration-300"
+                                         fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                    </svg>
+                                </div>
+                                <p class="text-slate-400 group-hover:text-slate-300 text-sm leading-relaxed transition-colors duration-300">{{ $step['desc'] }}</p>
                             </div>
                         </button>
                     @endforeach
@@ -1145,6 +1163,10 @@
                     'a' => 'Dès l’éclosion (à partir de la membrane de coquille) ou dès que les premières plumes pectorales peuvent être prélevées avec leur bulbe intact. L’ADN ne change pas avec l’âge.'
                 ],
                 [
+                    'q' => "Pourquoi privilégier le prélèvement de plumes plutôt qu'une prise de sang ?",
+                    'a' => "Le prélèvement de plumes constitue une méthode moins invasive, qui limite la manipulation de l'oiseau et réduit ainsi son stress. Contrairement au prélèvement sanguin, il évite la ponction d'un vaisseau sanguin et les risques associés, notamment les saignements et les complications pouvant être graves chez les petits oiseaux. Une prise de sang mal réalisée ou excessive peut, dans certains cas, mettre en danger la vie de l'animal.\n\nLe prélèvement de plumes, lorsqu'il est correctement effectué, permet donc d'obtenir de l'ADN tout en privilégiant le confort et la sécurité de l'oiseau."
+                ],
+                [
                     'q' => 'Quelle est la différence de fiabilité entre plume, sang et coquille ?',
                     'a' => 'Les trois supports offrent la même précision analytique (99,9%) dès lors que le prélèvement contient suffisamment de cellules nucléées (bulbe présent sur la plume, membrane présente dans la coquille, ou goutte de sang propre).'
                 ],
@@ -1181,7 +1203,7 @@
                         </button>
                         <div class="faq-panel" :class="openIndex === {{ $idx }} ? 'is-open' : ''">
                             <div>
-                                <div class="px-6 pb-5 text-sm text-slate-300 leading-relaxed border-t border-white/5 pt-4">
+                                <div class="px-6 pb-5 text-sm text-slate-300 leading-relaxed border-t border-white/5 pt-4 whitespace-pre-line">
                                     {{ $faq['a'] }}
                                 </div>
                             </div>

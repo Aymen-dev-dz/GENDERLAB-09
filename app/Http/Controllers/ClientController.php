@@ -5,18 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\Sample;
 use App\Models\Species;
 use App\Services\CertificatePdfService;
+use App\Services\WhatsAppNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ClientController extends Controller
 {
     private const UNIT_PRICES = [
-        'sexage' => 1500,
-        'pathogens' => 5500,
-        'parentage' => 3000,
+        'sexage' => 8000,
+        'pathogens' => 3500,
+        'parentage' => 10000,
     ];
 
     public function submitForm()
@@ -88,7 +90,7 @@ class ClientController extends Controller
 
         $analysisType = $request->analysis_type;
         $quantity = (int) $request->quantity;
-        $estimatedPrice = (self::UNIT_PRICES[$analysisType] ?? 1500) * $quantity;
+        $estimatedPrice = (self::UNIT_PRICES[$analysisType] ?? 8000) * $quantity;
 
         $sample = Sample::create([
             'user_id' => Auth::id(),
@@ -106,6 +108,8 @@ class ClientController extends Controller
             'payment_required' => false,
             'pre_scan_image_path' => $imagePath,
         ]);
+
+        app(WhatsAppNotificationService::class)->notifyNewSample($sample);
 
         return redirect()
             ->route('client.sample.show', $sample->id)
@@ -170,7 +174,7 @@ class ClientController extends Controller
             if ($matched) {
                 $primer = $sp->primer_set ?: 'Protocole CHD1 universel';
                 return response()->json([
-                    'reply' => "L'espèce {$sp->name} (famille {$sp->family}) est référencée dans notre base avec le jeu d'amorces {$primer}. Prélèvement recommandé : 3 à 4 plumes pectorales avec bulbe intact (1 500 DA / test de sexage, résultat sous 24–72 h).",
+                    'reply' => "L'espèce {$sp->name} (famille {$sp->family}) est référencée dans notre base avec le jeu d'amorces {$primer}. Prélèvement recommandé : 3 à 4 plumes pectorales avec bulbe intact (8 000 DA / test de sexage, résultat sous 24–72 h).",
                 ]);
             }
         }
@@ -215,7 +219,7 @@ class ClientController extends Controller
         }
         if (str_contains($q, 'prix') || str_contains($q, 'tarif') || str_contains($q, 'coût') || str_contains($q, 'cout') || str_contains($q, 'da')) {
             return response()->json([
-                'reply' => 'Tarifs estimatifs : Sexage ADN = 1 500 DA / unité · Test de Parenté = 3 000 DA / unité · Bilan Pathogènes PCR = 5 500 DA / unité. Le total est calculé automatiquement selon la quantité choisie.',
+                'reply' => 'Tarifs estimatifs : Sexage ADN = 8 000 DA / unité · Test de Parenté = 10 000 DA / unité · Bilan Pathogènes PCR = 3 500 DA / unité. Le total est calculé automatiquement selon la quantité choisie.',
             ]);
         }
         if (str_contains($q, 'délai') || str_contains($q, 'delai') || str_contains($q, 'temps') || str_contains($q, 'combien')) {
@@ -231,7 +235,7 @@ class ClientController extends Controller
 
         $names = $speciesList->pluck('name')->implode(', ');
         return response()->json([
-            'reply' => "Je peux vérifier votre suivi, les protocoles (plume, sang, coquille), les tarifs (1 500 à 5 500 DA), les délais (24–72 h) ou nos espèces indexées ({$names}). Que souhaitez-vous savoir ?",
+            'reply' => "Je peux vérifier votre suivi, les protocoles (plume, sang, coquille), les tarifs (3 500 à 10 000 DA), les délais (24–72 h) ou nos espèces indexées ({$names}). Que souhaitez-vous savoir ?",
         ]);
     }
 
@@ -275,6 +279,29 @@ class ClientController extends Controller
 
         return response($pdf->build($sample), 200, [
             'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
+    }
+
+    public function downloadQr($id)
+    {
+        $sample = Sample::where('user_id', Auth::id())->findOrFail($id);
+        $verifyUrl = route('verify.qr', $sample->qr_code);
+
+        $response = Http::timeout(10)->get('https://api.qrserver.com/v1/create-qr-code/', [
+            'size' => '400x400',
+            'format' => 'png',
+            'data' => $verifyUrl,
+        ]);
+
+        if (!$response->successful() || empty($response->body())) {
+            return back()->with('error', 'Impossible de générer l\'image du code QR pour le moment. Veuillez réessayer.');
+        }
+
+        $filename = 'QR_BioTag_GenDerLab_' . $sample->id . '.png';
+
+        return response($response->body(), 200, [
+            'Content-Type' => 'image/png',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ]);
     }

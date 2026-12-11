@@ -103,21 +103,21 @@
                                         <input type="radio" name="analysis_type" value="sexage" x-model="analysisType" class="sr-only">
                                         <div class="text-sm font-black text-slate-900">Sexage ADN</div>
                                         <div class="text-xs text-slate-500 mt-0.5">PCR CHD1 (♂ / ♀)</div>
-                                        <div class="text-xs font-bold text-indigo-700 mt-2 tabular-nums">1 500 DA / unité</div>
+                                        <div class="text-xs font-bold text-indigo-700 mt-2 tabular-nums">8 000 DA / unité</div>
                                     </label>
                                     <label class="cursor-pointer rounded-2xl border-2 p-4 transition-all"
                                            :class="analysisType === 'parentage' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'">
                                         <input type="radio" name="analysis_type" value="parentage" x-model="analysisType" class="sr-only">
                                         <div class="text-sm font-black text-slate-900">Test de Parenté</div>
                                         <div class="text-xs text-slate-500 mt-0.5">Filiation &amp; lignée</div>
-                                        <div class="text-xs font-bold text-indigo-700 mt-2 tabular-nums">3 000 DA / unité</div>
+                                        <div class="text-xs font-bold text-indigo-700 mt-2 tabular-nums">10 000 DA / unité</div>
                                     </label>
                                     <label class="cursor-pointer rounded-2xl border-2 p-4 transition-all"
                                            :class="analysisType === 'pathogens' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'">
                                         <input type="radio" name="analysis_type" value="pathogens" x-model="analysisType" class="sr-only">
                                         <div class="text-sm font-black text-slate-900">Bilan Pathogènes</div>
                                         <div class="text-xs text-slate-500 mt-0.5">PBFD, Polyoma, Chlamydia</div>
-                                        <div class="text-xs font-bold text-indigo-700 mt-2 tabular-nums">5 500 DA / unité</div>
+                                        <div class="text-xs font-bold text-indigo-700 mt-2 tabular-nums">3 500 DA / unité</div>
                                     </label>
                                 </div>
                             </div>
@@ -323,9 +323,9 @@
                         <div class="text-3xl font-black font-outfit tabular-nums text-white" x-text="formattedTotal + ' DA'"></div>
                         <p class="text-xs text-slate-300 mt-1" x-text="analysisLabel + ' (' + unitPrice.toLocaleString('fr-FR') + ' DA / unité)'"></p>
                         <div class="mt-5 pt-4 border-t border-white/10 space-y-2 text-xs text-slate-300">
-                            <div class="flex justify-between"><span>Sexage ADN</span><span class="font-mono">1 500 DA</span></div>
-                            <div class="flex justify-between"><span>Test de Parenté</span><span class="font-mono">3 000 DA</span></div>
-                            <div class="flex justify-between"><span>Bilan Pathogènes PCR</span><span class="font-mono">5 500 DA</span></div>
+                            <div class="flex justify-between"><span>Sexage ADN</span><span class="font-mono">8 000 DA</span></div>
+                            <div class="flex justify-between"><span>Test de Parenté</span><span class="font-mono">10 000 DA</span></div>
+                            <div class="flex justify-between"><span>Bilan Pathogènes PCR</span><span class="font-mono">3 500 DA</span></div>
                         </div>
                     </div>
 
@@ -419,7 +419,7 @@
                 stepError: '',
                 guideModal: false,
                 speciesList: config.speciesList || [],
-                unitPrices: config.unitPrices || { sexage: 1500, pathogens: 5500, parentage: 3000 },
+                unitPrices: config.unitPrices || { sexage: 8000, pathogens: 3500, parentage: 10000 },
                 speciesId: config.initialSpeciesId || '',
                 customSpeciesName: config.initialCustomSpecies || '',
                 analysisType: config.initialAnalysisType || 'sexage',
@@ -475,7 +475,7 @@
                     }[this.sampleType] || '';
                 },
                 get unitPrice() {
-                    return this.unitPrices[this.analysisType] || 1500;
+                    return this.unitPrices[this.analysisType] || 8000;
                 },
                 get formattedTotal() {
                     const qty = Math.max(1, Number(this.quantity) || 1);

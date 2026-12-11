@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'whatsapp' => [
+        'enabled' => filter_var(env('WHATSAPP_NOTIFICATIONS_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'driver' => env('WHATSAPP_DRIVER', 'callmebot'),
+        'admin_phone' => env('WHATSAPP_ADMIN_PHONE'),
+        'api_key' => env('WHATSAPP_API_KEY'),
+        'instance_id' => env('WHATSAPP_INSTANCE_ID'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+    ],
+
 ];

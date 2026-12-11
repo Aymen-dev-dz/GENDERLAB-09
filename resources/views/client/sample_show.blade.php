@@ -133,7 +133,7 @@
                             <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
                                 <p class="text-[11px] text-slate-400 font-bold uppercase">Montant estimé</p>
                                 <p class="text-sm font-bold text-indigo-700 mt-1 tabular-nums">
-                                    {{ $sample->estimated_price ? number_format($sample->estimated_price, 0, ',', ' ') . ' DA' : '1 500 DA' }}
+                                    {{ $sample->estimated_price ? number_format($sample->estimated_price, 0, ',', ' ') . ' DA' : '8 000 DA' }}
                                 </p>
                             </div>
                         </div>
@@ -259,7 +259,12 @@
                         </div>
 
                         <div class="space-y-2.5 print:hidden">
-                            <button type="button" onclick="window.print()" class="w-full bg-slate-900 hover:bg-indigo-600 text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl transition cursor-pointer">
+                            <a href="{{ route('client.sample.qr', $sample->id) }}"
+                               class="w-full inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl transition shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                Télécharger le Code QR
+                            </a>
+                            <button type="button" onclick="window.print()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl transition cursor-pointer">
                                 Imprimer le Tag QR
                             </button>
                             <button type="button" @click="copyText(@js($sample->qr_code), 'qr')"

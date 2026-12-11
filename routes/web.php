@@ -33,6 +33,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/sample/{id}', [ClientController::class, 'destroySample'])->name('sample.destroy');
         Route::get('/sample/{id}/pdf', [ClientController::class, 'printReport'])->name('sample.pdf');
         Route::get('/sample/{id}/download', [ClientController::class, 'downloadReport'])->name('sample.download');
+        Route::get('/sample/{id}/qr', [ClientController::class, 'downloadQr'])->name('sample.qr');
     });
 
     // Biologist Routes
