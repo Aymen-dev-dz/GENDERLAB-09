@@ -92,25 +92,25 @@ class CertificatePdfService
         // Subtle outer page frame
         $stream .= $this->rect(20, 20, self::PAGE_WIDTH - 40, self::PAGE_HEIGHT - 40, null, [0.88, 0.91, 0.95], 0.7);
 
-        // Top Navy Header Banner
-        $stream .= $this->rect(20, 20, self::PAGE_WIDTH - 40, 96, [0.04, 0.08, 0.18]);
-        $stream .= $this->rect(20, 116, self::PAGE_WIDTH - 40, 3.5, [0.02, 0.71, 0.83]);
+        // Top Light Header Banner matching GenDer Lab logo palette (#0D5B9E & #5A9B38)
+        $stream .= $this->rect(20, 20, self::PAGE_WIDTH - 40, 96, [0.96, 0.98, 1.0]);
+        $stream .= $this->rect(20, 116, (self::PAGE_WIDTH - 40) / 2, 3.5, [0.35, 0.61, 0.22]);
+        $stream .= $this->rect(20 + (self::PAGE_WIDTH - 40) / 2, 116, (self::PAGE_WIDTH - 40) / 2, 3.5, [0.05, 0.36, 0.62]);
 
         if (isset($images['Im1'])) {
-            $stream .= $this->rect(38, 38, 56, 56, [1, 1, 1]);
-            $stream .= $this->drawImage('Im1', 42, 42, 48, 48, $images['Im1']['w'], $images['Im1']['h']);
-            $titleX = 108;
+            $stream .= $this->drawImage('Im1', 34, 42, 145, 48, $images['Im1']['w'], $images['Im1']['h']);
+            $titleX = 192;
         } else {
             $titleX = 40;
         }
 
-        $stream .= $this->text($titleX, 58, 'GenDer Lab', 22, 'F2', [1, 1, 1]);
-        $stream .= $this->text($titleX, 76, 'Laboratoire de Sexage Moléculaire & Diagnostic Aviaire', 9.5, 'F1', [0.65, 0.86, 0.97]);
-        $stream .= $this->text($titleX, 92, 'Algérie  •  info.genderlab.dz@gmail.com  •  06 69 08 47 02', 8.5, 'F1', [0.75, 0.80, 0.88]);
+        $stream .= $this->text($titleX, 58, 'Laboratoire de Sexage Moléculaire', 11.5, 'F2', [0.05, 0.36, 0.62]);
+        $stream .= $this->text($titleX, 74, '& Diagnostic Aviaire Certifié', 10, 'F1', [0.35, 0.61, 0.22]);
+        $stream .= $this->text($titleX, 92, 'Algérie  •  info.genderlab.dz@gmail.com  •  07 98 91 89 03', 8.5, 'F1', [0.35, 0.42, 0.50]);
 
-        $stream .= $this->text(412, 54, 'CERTIFICAT ' . $refCode, 11.5, 'F2', [0.40, 0.90, 0.98]);
-        $stream .= $this->text(412, 71, 'Dossier N° : #' . $sample->id . '   •   Émis le ' . $reportDate, 8.5, 'F1', [0.88, 0.92, 0.97]);
-        $stream .= $this->text(412, 86, 'Empreinte : ' . $checksum, 8, 'F1', [0.64, 0.72, 0.82]);
+        $stream .= $this->text(412, 54, 'CERTIFICAT ' . $refCode, 11.5, 'F2', [0.05, 0.36, 0.62]);
+        $stream .= $this->text(412, 71, 'Dossier N° : #' . $sample->id . '   •   Émis le ' . $reportDate, 8.5, 'F1', [0.18, 0.24, 0.32]);
+        $stream .= $this->text(412, 86, 'Empreinte : ' . $checksum, 8, 'F1', [0.42, 0.48, 0.56]);
 
         // Document Title Ribbon (mathematically centered)
         $stream .= $this->rect(38, 134, 519, 32, [0.95, 0.97, 1.0], [0.82, 0.87, 0.95], 0.8);
@@ -184,10 +184,9 @@ class CertificatePdfService
             $verifX = 38;
         }
 
-        $stream .= $this->text($verifX, $authY + 30, 'AUTHENTIFICATION EN LIGNE (SCANNER OU CLIQUER)', 8.5, 'F2', [0.12, 0.18, 0.30]);
-        $stream .= $this->text($verifX, $authY + 46, $this->truncate($verifyUrl, 52), 8, 'F1', [0.18, 0.28, 0.78]);
-        $stream .= $this->text($verifX, $authY + 62, 'UUID BioTag : ' . $sample->qr_code, 7.8, 'F1', [0.38, 0.43, 0.52]);
-        $stream .= $this->text($verifX, $authY + 76, 'Contrôle d\'intégrité SHA-256 : ' . $checksum, 7.8, 'F1', [0.38, 0.43, 0.52]);
+        $stream .= $this->text($verifX, $authY + 34, 'AUTHENTIFICATION EN LIGNE', 8.5, 'F2', [0.12, 0.18, 0.30]);
+        $stream .= $this->text($verifX, $authY + 52, 'Scannez ce QR code pour vérifier', 8, 'F1', [0.38, 0.43, 0.52]);
+        $stream .= $this->text($verifX, $authY + 66, 'l\'authenticité officielle du certificat.', 8, 'F1', [0.38, 0.43, 0.52]);
 
         // Signature Box (right)
         $stream .= $this->rect(372, $authY + 14, 185, 82, [0.96, 0.98, 1.0], [0.76, 0.82, 0.92], 0.8);

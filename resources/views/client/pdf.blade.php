@@ -46,19 +46,17 @@
 
     <div class="a4-page relative rounded-xl">
         <!-- Header -->
-        <div class="flex flex-wrap justify-between items-start gap-4 border-b-2 border-cyan-500 pb-5 mb-6">
-            <div class="flex items-start gap-4">
-                <img src="{{ asset('images/logo.png') }}" alt="GenDer Lab" class="h-14 w-14 object-contain rounded-xl border border-slate-200 p-1 bg-white">
-                <div>
-                    <h1 class="text-2xl font-black text-slate-900 tracking-tight">GenDer Lab</h1>
-                    <p class="text-xs text-indigo-700 uppercase font-bold tracking-widest mt-0.5">Laboratoire de Sexage Moléculaire &amp; Diagnostic Aviaire</p>
-                    <p class="text-xs text-slate-500 mt-1.5">Algérie • info.genderlab.dz@gmail.com • 06 69 08 47 02</p>
+        <div class="flex flex-wrap justify-between items-center gap-4 bg-gradient-to-r from-white via-[#eef6fc] to-[#eef8ea] border-b-2 border-[#0D5B9E] rounded-xl p-5 mb-6">
+            <div class="flex items-center gap-5">
+                <img src="{{ asset('images/logo.png') }}" alt="GenDer Lab" class="h-14 w-auto object-contain">
+                <div class="border-l border-slate-200 pl-4">
+                    <p class="text-xs text-[#0D5B9E] uppercase font-bold tracking-widest">Laboratoire de Sexage Moléculaire &amp; Diagnostic Aviaire</p>
+                    <p class="text-xs text-slate-600 mt-1">Algérie • info.genderlab.dz@gmail.com • 07 98 91 89 03</p>
                 </div>
             </div>
             <div class="text-right">
-                <span class="inline-block bg-slate-900 text-cyan-300 font-mono text-xs font-bold px-3 py-1 rounded-lg">{{ $refCode }}</span>
-                <p class="text-xs text-slate-500 mt-1.5">Dossier #{{ $sample->id }} • Émis le {{ $sample->result->updated_at->format('d/m/Y') }}</p>
-                <p class="text-[11px] font-mono text-slate-400">SHA-256 : {{ $checksum }}</p>
+                <span class="inline-block bg-gradient-to-r from-[#0D5B9E] to-[#5A9B38] text-white font-mono text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm">{{ $refCode }}</span>
+                <p class="text-xs text-slate-600 mt-1.5">Dossier #{{ $sample->id }} • Émis le {{ $sample->result->updated_at->format('d/m/Y') }}</p>
             </div>
         </div>
 
@@ -68,8 +66,8 @@
 
         <!-- Data Grids -->
         <div class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-6 mb-6">
-            <div class="border border-slate-200 border-t-4 border-t-indigo-600 rounded-xl p-4 bg-slate-50/50">
-                <h3 class="text-xs font-black text-indigo-700 uppercase tracking-wider mb-2">Demandeur / Éleveur</h3>
+            <div class="border border-slate-200 border-t-4 border-t-[#0D5B9E] rounded-xl p-4 bg-slate-50/50">
+                <h3 class="text-xs font-black text-[#0D5B9E] uppercase tracking-wider mb-2">Demandeur / Éleveur</h3>
                 <p class="text-base font-bold text-slate-900">{{ $sample->user->name }}</p>
                 <p class="text-xs text-slate-600 mt-1">{{ $sample->user->email }}</p>
                 <p class="text-xs text-slate-600 mt-1"><strong>Affixe / ID :</strong> {{ $sample->user->breeder_id ?: 'Non renseigné' }}</p>
@@ -136,8 +134,7 @@
                 <img src="https://api.qrserver.com/v1/create-qr-code/?size=92x92&data={{ urlencode($verifyUrl) }}" alt="QR Code" class="w-20 h-20 rounded-lg border border-slate-200 p-1 bg-white">
                 <div>
                     <p class="text-[11px] font-black uppercase text-slate-700">Authentification en ligne</p>
-                    <p class="text-[11px] text-indigo-700 font-mono break-all max-w-xs">{{ $verifyUrl }}</p>
-                    <p class="text-[11px] text-slate-400 font-mono mt-1">UUID : {{ $sample->qr_code }}</p>
+                    <p class="text-xs text-slate-500 mt-1 max-w-xs">Scannez ce QR code pour vérifier l'authenticité officielle du certificat.</p>
                 </div>
             </div>
 

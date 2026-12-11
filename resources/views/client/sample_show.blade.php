@@ -157,7 +157,7 @@
                     <!-- Result Section -->
                     <div class="bg-white shadow-sm rounded-3xl p-6 sm:p-10 border border-slate-200/80">
                         <div class="flex items-center justify-between mb-8">
-                            <h3 class="text-xl font-black font-outfit text-slate-900">Verdict moléculaire</h3>
+                            <h3 class="text-xl font-black font-outfit text-slate-900">Certificat d'analyse</h3>
                             @if($sample->status === 'Pending')
                                 <form action="{{ route('client.sample.destroy', $sample->id) }}" method="POST"
                                       onsubmit="return confirm('Confirmer l\'annulation de cette demande en attente ?')">
@@ -172,39 +172,17 @@
 
                         @if($sample->status === 'Completed' && $sample->result)
                             @if($sample->client_access_granted)
-                                <div class="text-center py-6">
-                                    <div class="inline-flex w-28 h-28 rounded-full items-center justify-center text-white text-5xl font-black mb-6 shadow-xl {{ $sample->result->sex_result === 'Male' ? 'bg-indigo-600' : ($sample->result->sex_result === 'Female' ? 'bg-pink-500' : 'bg-slate-700') }}">
-                                        {{ $sample->result->sex_result === 'Male' ? '♂' : ($sample->result->sex_result === 'Female' ? '♀' : '?') }}
+                                <div class="text-center py-8">
+                                    <div class="inline-flex w-20 h-20 rounded-full items-center justify-center bg-emerald-100 text-emerald-700 mb-5 shadow-sm">
+                                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
                                     </div>
 
-                                    <h4 class="text-4xl font-black font-outfit {{ $sample->result->sex_result === 'Male' ? 'text-indigo-600' : ($sample->result->sex_result === 'Female' ? 'text-pink-600' : 'text-slate-800') }}">
-                                        {{ $sample->result->sex_result === 'Male' ? 'MÂLE' : ($sample->result->sex_result === 'Female' ? 'FEMELLE' : 'NON CONCLUANT') }}
-                                    </h4>
-
-                                    <div class="mt-8 grid grid-cols-2 gap-4 max-w-md mx-auto">
-                                        <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
-                                            <span class="block text-[11px] uppercase text-slate-400 font-bold">Indice de confiance</span>
-                                            <span class="font-black text-slate-900 text-2xl font-outfit tabular-nums">{{ $sample->result->confidence_score }}%</span>
-                                        </div>
-                                        <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
-                                            <span class="block text-[11px] uppercase text-slate-400 font-bold">Qualité biologique</span>
-                                            <span class="font-black text-slate-900 text-2xl font-outfit">{{ $sample->result->quality_check === 'Good' ? 'OPTIMALE' : 'FAIBLE' }}</span>
-                                        </div>
-                                    </div>
-
-                                    @if($sample->result->gel_image_path)
-                                        <div class="mt-8 max-w-md mx-auto text-left">
-                                            <p class="text-xs font-bold text-slate-500 uppercase mb-2">Gel d'électrophorèse validé</p>
-                                            <img src="{{ asset('storage/' . $sample->result->gel_image_path) }}" alt="Gel PCR" class="w-full rounded-2xl border border-slate-200">
-                                        </div>
-                                    @endif
-
-                                    @if($sample->result->comment)
-                                        <div class="mt-8 text-left bg-slate-50 p-6 rounded-2xl border border-slate-200">
-                                            <div class="text-[11px] font-bold uppercase text-slate-400 mb-1">Note du biologiste</div>
-                                            <p class="text-slate-700 text-sm leading-relaxed">{{ $sample->result->comment }}</p>
-                                        </div>
-                                    @endif
+                                    <h4 class="text-2xl font-black font-outfit text-slate-900">Certificat officiel disponible</h4>
+                                    <p class="mt-2 text-sm text-slate-500 max-w-md mx-auto">
+                                        Votre analyse est terminée et validée par le laboratoire. Téléchargez ou imprimez votre certificat officiel pour consulter le résultat complet.
+                                    </p>
 
                                     <div class="mt-8 flex flex-wrap gap-3 justify-center">
                                         <a href="{{ route('client.sample.download', $sample->id) }}"

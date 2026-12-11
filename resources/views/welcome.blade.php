@@ -1263,7 +1263,7 @@
                             <span class="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-cyan-300 shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
                             </span>
-                            <a href="tel:0669084702" class="hover:text-white transition font-medium">0669 08 47 02</a>
+                            <a href="tel:0798918903" class="hover:text-white transition font-medium">0798 91 89 03</a>
                         </li>
                         <li class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-cyan-300 shrink-0">
