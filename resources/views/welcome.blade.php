@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GenDer Lab — Sexage Moléculaire &amp; Détection Pathogènes</title>
-    <meta name="description" content="Plateforme de sexage moléculaire ADN pour oiseaux et espèces monomorphes. Analyse PCR en Algérie, bilan sanitaire pathogènes et certificat vérifiable par QR code en 24 à 72h.">
+    <meta name="description" content="Plateforme de sexage moléculaire ADN pour oiseaux et espèces monomorphes. Analyse PCR en Algérie, bilan sanitaire pathogènes et certificat vérifiable par QR code en 24h.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -459,7 +459,7 @@
                         </div>
                         <div>
                             <dt class="text-xs text-slate-400 font-medium">Délai certificat</dt>
-                            <dd class="font-outfit font-extrabold text-2xl sm:text-3xl text-cyan-300 mt-1">24–72 h</dd>
+                            <dd class="font-outfit font-extrabold text-2xl sm:text-3xl text-cyan-300 mt-1">24 h</dd>
                         </div>
                     </dl>
                 </div>
@@ -659,7 +659,7 @@
                         </div>
                         <div class="inline-flex items-center gap-2 text-emerald-400 font-semibold text-xs">
                             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            Résultats sous 24–72 h
+                            Résultats sous 24 h
                         </div>
                     </div>
                 </article>
@@ -1165,7 +1165,7 @@
                 ],
                 [
                     'q' => 'Sous quel délai les résultats sont-ils disponibles ?',
-                    'a' => 'Une fois l’échantillon réceptionné au laboratoire, le délai moyen de rendu est de 24 à 72 heures ouvrées, avec notification directe dans votre tableau de bord.'
+                    'a' => 'Une fois l’échantillon réceptionné au laboratoire, le délai moyen de rendu est de 24 heures ouvrées, avec notification directe dans votre tableau de bord.'
                 ],
             ];
         @endphp

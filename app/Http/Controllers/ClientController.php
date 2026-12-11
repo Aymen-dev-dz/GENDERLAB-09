@@ -35,7 +35,9 @@ class ClientController extends Controller
         $request->validate([
             'species_id' => 'required',
             'custom_species_name' => 'nullable|required_if:species_id,autre|string|max:120',
-            'analysis_type' => 'required|in:sexage,pathogens,parentage',
+            'analysis_types' => 'nullable|array|min:1',
+            'analysis_types.*' => 'in:sexage,pathogens,parentage',
+            'analysis_type' => 'nullable|in:sexage,pathogens,parentage',
             'sample_type' => 'required|in:feather,blood,eggshell',
             'quantity' => 'required|integer|min:1|max:50',
             'delivery_method' => 'required|in:courier,dropoff',
@@ -43,7 +45,14 @@ class ClientController extends Controller
             'pre_scan_image' => 'sometimes|file|max:5120',
         ], [
             'custom_species_name.required_if' => 'Veuillez préciser le nom de l\'espèce si elle ne figure pas dans la liste.',
+            'analysis_types.min' => 'Veuillez sélectionner au moins une prestation.',
         ]);
+
+        $selectedTypes = $request->input('analysis_types');
+        if (empty($selectedTypes) && $request->filled('analysis_type')) {
+            $selectedTypes = [$request->input('analysis_type')];
+        }
+        $selectedTypes = Sample::parseAnalysisTypes(implode(',', (array) ($selectedTypes ?: ['sexage'])));
 
         $imagePath = null;
         if ($request->hasFile('pre_scan_image')) {
@@ -88,9 +97,10 @@ class ClientController extends Controller
             Species::findOrFail($speciesId);
         }
 
-        $analysisType = $request->analysis_type;
+        $analysisType = implode(',', $selectedTypes);
         $quantity = (int) $request->quantity;
-        $estimatedPrice = (self::UNIT_PRICES[$analysisType] ?? 8000) * $quantity;
+        $unitSum = array_sum(array_map(fn (string $t) => self::UNIT_PRICES[$t] ?? 8000, $selectedTypes));
+        $estimatedPrice = $unitSum * $quantity;
 
         $sample = Sample::create([
             'user_id' => Auth::id(),

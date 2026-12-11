@@ -34,6 +34,7 @@
         }
     @endphp
 
+    <div class="-my-12 py-12 bg-gradient-to-b from-[#061830] via-[#0A2547] to-[#061830] min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
@@ -41,27 +42,27 @@
             <div class="lg:col-span-8 space-y-6">
 
                 <!-- Intro Card -->
-                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+                <div class="bg-slate-900/75 rounded-3xl p-6 sm:p-8 border border-cyan-500/20 shadow-2xl backdrop-blur-xl">
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
                         <div class="max-w-xl">
-                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold uppercase tracking-wider mb-3">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold uppercase tracking-wider mb-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                                 Protocole Certifié Algérie
                             </span>
-                            <h3 class="text-2xl sm:text-3xl font-black font-outfit text-slate-900 tracking-tight leading-tight mb-2.5">
+                            <h3 class="text-2xl sm:text-3xl font-black font-outfit text-white tracking-tight leading-tight mb-2.5">
                                 Préparez et envoyez vos échantillons en toute sécurité
                             </h3>
-                            <p class="text-slate-600 text-sm leading-relaxed">
-                                Suivez nos bonnes pratiques pour les prélèvements (Plume, Sang ou Coquille) et recevez vos résultats certifiés sous <strong class="text-slate-900">24h à 72h</strong> avec une précision de <strong class="text-emerald-700">99,9 %</strong>.
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                Suivez nos bonnes pratiques pour les prélèvements (Plume, Sang ou Coquille) et recevez vos résultats certifiés sous <strong class="text-white">24h à 72h</strong> avec une précision de <strong class="text-emerald-300">99,9 %</strong>.
                             </p>
                         </div>
 
-                        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 w-full md:w-60 shrink-0">
-                            <p class="text-[11px] uppercase tracking-wider text-slate-500 font-extrabold mb-3">Parcours rapide</p>
+                        <div class="rounded-2xl border border-slate-700/70 bg-slate-800/60 p-4 w-full md:w-60 shrink-0">
+                            <p class="text-[11px] uppercase tracking-wider text-cyan-300 font-extrabold mb-3">Parcours rapide</p>
                             <ul class="space-y-2.5">
                                 @foreach(['1. Choix du support', '2. Prélèvement propre', '3. Sachet & QR BioTag', '4. Envoi / Dépôt labo'] as $step)
-                                    <li class="flex items-center gap-2.5 text-slate-800 text-xs font-semibold">
-                                        <span class="w-5 h-5 rounded-md bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                    <li class="flex items-center gap-2.5 text-slate-200 text-xs font-semibold">
+                                        <span class="w-5 h-5 rounded-md bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
                                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                                         </span>
                                         {{ $step }}
@@ -128,22 +129,22 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6" x-data="{ activeGuide: 'feather' }">
 
                     <!-- Protocol Tabs -->
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
-                        <h3 class="text-lg font-black font-outfit text-slate-900 mb-4">Protocole par support</h3>
+                    <div class="bg-slate-900/75 rounded-3xl p-6 border border-cyan-500/20 shadow-2xl backdrop-blur-xl">
+                        <h3 class="text-lg font-black font-outfit text-white mb-4">Protocole par support</h3>
 
-                        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200 mb-5">
+                        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-800/80 border border-slate-700/70 mb-5">
                             <button type="button" @click="activeGuide = 'feather'"
-                                    :class="activeGuide === 'feather' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                                    :class="activeGuide === 'feather' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-sm' : 'text-slate-400 border border-transparent hover:text-white'"
                                     class="py-2 px-3 rounded-lg text-xs font-bold transition">
                                 Plume
                             </button>
                             <button type="button" @click="activeGuide = 'blood'"
-                                    :class="activeGuide === 'blood' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                                    :class="activeGuide === 'blood' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-sm' : 'text-slate-400 border border-transparent hover:text-white'"
                                     class="py-2 px-3 rounded-lg text-xs font-bold transition">
                                 Sang
                             </button>
                             <button type="button" @click="activeGuide = 'eggshell'"
-                                    :class="activeGuide === 'eggshell' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                                    :class="activeGuide === 'eggshell' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-sm' : 'text-slate-400 border border-transparent hover:text-white'"
                                     class="py-2 px-3 rounded-lg text-xs font-bold transition">
                                 Coquille
                             </button>
@@ -151,46 +152,46 @@
 
                         <!-- Feather -->
                         <div x-show="activeGuide === 'feather'" class="space-y-3.5">
-                            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
-                                <p class="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider mb-1">Recommandé • Non invasif</p>
-                                <p class="text-xs text-slate-700 leading-relaxed">
+                            <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/25">
+                                <p class="text-[11px] font-extrabold text-emerald-300 uppercase tracking-wider mb-1">Recommandé • Non invasif</p>
+                                <p class="text-xs text-slate-200 leading-relaxed">
                                     Prélevez <strong>3 à 4 plumes pectorales ou ventrales</strong> arrachées délicatement avec leur bulbe (calamus) intact.
                                 </p>
                             </div>
-                            <ul class="space-y-2 text-xs text-slate-600">
-                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Ne coupez jamais la plume aux ciseaux (le bulbe contient l'ADN).</li>
-                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Ne touchez pas la base avec les doigts ; utilisez une pince propre.</li>
-                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Glissez directement dans un sachet zip individuel étiqueté.</li>
+                            <ul class="space-y-2 text-xs text-slate-300">
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0"></span>Ne coupez jamais la plume aux ciseaux (le bulbe contient l'ADN).</li>
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0"></span>Ne touchez pas la base avec les doigts ; utilisez une pince propre.</li>
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0"></span>Glissez directement dans un sachet zip individuel étiqueté.</li>
                             </ul>
                         </div>
 
                         <!-- Blood -->
                         <div x-show="activeGuide === 'blood'" x-cloak class="space-y-3.5">
-                            <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
-                                <p class="text-[11px] font-extrabold text-sky-700 uppercase tracking-wider mb-1">Carte FTA / Buvard</p>
-                                <p class="text-xs text-slate-700 leading-relaxed">
+                            <div class="p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-400/25">
+                                <p class="text-[11px] font-extrabold text-cyan-300 uppercase tracking-wider mb-1">Carte FTA / Buvard</p>
+                                <p class="text-xs text-slate-200 leading-relaxed">
                                     Déposez <strong>1 à 2 gouttes de sang</strong> sur papier buvard stérile ou carte FTA dédiée.
                                 </p>
                             </div>
-                            <ul class="space-y-2 text-xs text-slate-600">
-                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Laissez sécher 10 minutes à l'air libre, à l'abri de la poussière.</li>
-                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Ne fermez jamais le sachet tant que le buvard est humide.</li>
-                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Isolez chaque oiseau dans un sachet séparé avec son QR BioTag.</li>
+                            <ul class="space-y-2 text-xs text-slate-300">
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0"></span>Laissez sécher 10 minutes à l'air libre, à l'abri de la poussière.</li>
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0"></span>Ne fermez jamais le sachet tant que le buvard est humide.</li>
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0"></span>Isolez chaque oiseau dans un sachet séparé avec son QR BioTag.</li>
                             </ul>
                         </div>
 
                         <!-- Eggshell -->
                         <div x-show="activeGuide === 'eggshell'" x-cloak class="space-y-3.5">
-                            <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
-                                <p class="text-[11px] font-extrabold text-indigo-700 uppercase tracking-wider mb-1">Dès l'éclosion</p>
-                                <p class="text-xs text-slate-700 leading-relaxed">
+                            <div class="p-3.5 rounded-2xl bg-indigo-500/15 border border-indigo-400/30">
+                                <p class="text-[11px] font-extrabold text-indigo-300 uppercase tracking-wider mb-1">Dès l'éclosion</p>
+                                <p class="text-xs text-slate-200 leading-relaxed">
                                     Récupérez un fragment de coquille contenant la <strong>membrane interne sèche</strong> juste après la naissance.
                                 </p>
                             </div>
-                            <ul class="space-y-2 text-xs text-slate-600">
-                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Vérifiez que la membrane fine blanche reste collée à la coquille.</li>
-                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Laissez sécher naturellement avant de fermer le tube ou sachet.</li>
-                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>Évitez tout mélange entre œufs d'un même nid.</li>
+                            <ul class="space-y-2 text-xs text-slate-300">
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0"></span>Vérifiez que la membrane fine blanche reste collée à la coquille.</li>
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0"></span>Laissez sécher naturellement avant de fermer le tube ou sachet.</li>
+                                <li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0"></span>Évitez tout mélange entre œufs d'un même nid.</li>
                             </ul>
                         </div>
                     </div>
@@ -212,44 +213,44 @@
                 </div>
 
                 <!-- Do's & Don'ts -->
-                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+                <div class="bg-slate-900/75 rounded-3xl p-6 sm:p-8 border border-cyan-500/20 shadow-2xl backdrop-blur-xl">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-                        <h3 class="text-xl font-black font-outfit text-slate-900">Expédition &amp; Réception</h3>
-                        <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full w-fit">Laboratoire Algérie • 24h à 72h</span>
+                        <h3 class="text-xl font-black font-outfit text-white">Expédition &amp; Réception</h3>
+                        <span class="text-xs font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-400/25 px-3 py-1 rounded-full w-fit">Laboratoire Algérie • 24h à 72h</span>
                     </div>
-                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                    <p class="text-slate-300 text-sm leading-relaxed mb-6">
                         Envoyez votre colis via un transporteur ou déposez-le directement au laboratoire. Les analyses (Sexage ADN, Parenté ou Bilan Pathogènes) démarrent dès réception.
                     </p>
 
                     <div class="grid gap-5 sm:grid-cols-2">
-                        <div class="rounded-2xl bg-emerald-50/70 p-5 border border-emerald-200">
+                        <div class="rounded-2xl bg-emerald-500/10 p-5 border border-emerald-400/25">
                             <div class="flex items-center gap-2.5 mb-3.5">
-                                <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                                <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                                 </span>
-                                <p class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">À faire</p>
+                                <p class="text-xs font-extrabold text-white uppercase tracking-wider">À faire</p>
                             </div>
                             <ul class="space-y-2">
                                 @foreach(['Conserver les prélèvements au sec', 'Un sachet individuel par oiseau', 'Joindre ou coller le QR BioTag lisible'] as $do)
-                                    <li class="flex items-start gap-2 text-emerald-900 text-xs font-semibold">
-                                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
+                                    <li class="flex items-start gap-2 text-emerald-200/90 text-xs font-semibold">
+                                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
                                         {{ $do }}
                                     </li>
                                 @endforeach
                             </ul>
                         </div>
 
-                        <div class="rounded-2xl bg-rose-50/70 p-5 border border-rose-200">
+                        <div class="rounded-2xl bg-rose-500/10 p-5 border border-rose-400/25">
                             <div class="flex items-center gap-2.5 mb-3.5">
-                                <span class="w-7 h-7 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center">
+                                <span class="w-7 h-7 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </span>
-                                <p class="text-xs font-extrabold text-rose-900 uppercase tracking-wider">À éviter</p>
+                                <p class="text-xs font-extrabold text-white uppercase tracking-wider">À éviter</p>
                             </div>
                             <ul class="space-y-2">
                                 @foreach(['Plumes ramassées au sol ou sans bulbe', 'Sachet humide ou fermé avant séchage', 'Exposition directe à la chaleur / soleil'] as $dont)
-                                    <li class="flex items-start gap-2 text-rose-900 text-xs font-semibold">
-                                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-rose-600 shrink-0"></span>
+                                    <li class="flex items-start gap-2 text-rose-200/90 text-xs font-semibold">
+                                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0"></span>
                                         {{ $dont }}
                                     </li>
                                 @endforeach
@@ -295,21 +296,26 @@
                     }
                 }">
 
-                <!-- Assistant Labo Card -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col h-[520px]">
-                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <h4 class="font-bold text-slate-900 text-sm">Assistant Labo en ligne</h4>
+                <!-- Assistant Labo Card (Dark Indigo IA Biologiste style) -->
+                <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 text-white border border-indigo-500/25 shadow-xl flex flex-col h-[520px] relative overflow-hidden">
+                    <div class="flex items-center gap-3.5 pb-4 mb-4 border-b border-white/10">
+                        <div class="w-10 h-10 bg-gradient-to-br from-cyan-400 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shrink-0">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                         </div>
-                        <span class="text-[11px] font-mono text-slate-400">Base SQL</span>
+                        <div>
+                            <h4 class="font-black font-outfit text-sm uppercase tracking-tight text-white">Assistant Labo</h4>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span class="text-[10px] text-cyan-300 font-bold uppercase tracking-widest">En ligne • IA Biologiste</span>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Quick chips -->
                     <div class="flex flex-wrap gap-1.5 mb-3">
                         @foreach(['Protocole plume', 'Tarifs', 'Délais', 'Mon statut'] as $chip)
                             <button type="button" @click="send('{{ $chip }}')" :disabled="loading"
-                                    class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-[11px] font-semibold text-slate-700 hover:text-indigo-700 transition">
+                                    class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/40 text-[11px] font-semibold text-slate-200 hover:text-cyan-200 transition">
                                 {{ $chip }}
                             </button>
                         @endforeach
@@ -321,13 +327,13 @@
                         <template x-for="message in messages" :key="message.id">
                             <div class="flex w-full" :class="message.role === 'user' ? 'justify-end' : 'justify-start'">
                                 <div :class="message.role === 'user'
-                                    ? 'bg-indigo-600 text-white px-3.5 py-2.5 rounded-2xl rounded-tr-sm text-xs max-w-[85%]'
-                                    : 'bg-slate-100 text-slate-700 px-3.5 py-2.5 rounded-2xl rounded-tl-sm text-xs max-w-[88%]'"
+                                    ? 'bg-gradient-to-br from-cyan-500 to-indigo-600 text-white px-3.5 py-2.5 rounded-2xl rounded-tr-sm text-xs max-w-[85%] shadow-md'
+                                    : 'bg-slate-900/80 text-slate-200 border border-slate-700/80 px-3.5 py-2.5 rounded-2xl rounded-tl-sm text-xs max-w-[88%]'"
                                      class="leading-relaxed break-words" x-text="message.text"></div>
                             </div>
                         </template>
                         <div x-show="loading" x-cloak class="flex justify-start">
-                            <div class="bg-slate-100 text-slate-500 px-3.5 py-2 rounded-2xl text-xs animate-pulse">
+                            <div class="bg-slate-900/80 text-cyan-300 border border-slate-700/80 px-3.5 py-2 rounded-2xl text-xs animate-pulse">
                                 Recherche en cours...
                             </div>
                         </div>
@@ -337,10 +343,10 @@
                     <div class="mt-auto">
                         <div class="relative flex items-center">
                             <input x-model="draft" @keydown.enter.prevent="send()" type="text"
-                                   placeholder="Ex: Ara, plume, tarifs, mon statut..."
-                                   class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pl-4 pr-12 text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
+                                   placeholder="Posez votre question..."
+                                   class="w-full bg-slate-900/85 border border-slate-700 rounded-xl py-3 pl-4 pr-12 text-xs text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 placeholder:text-slate-400">
                             <button @click="send()" type="button" :disabled="loading"
-                                    class="absolute right-1.5 w-8 h-8 bg-slate-900 hover:bg-indigo-700 rounded-lg flex items-center justify-center text-white transition">
+                                    class="absolute right-1.5 w-8 h-8 bg-white hover:bg-cyan-300 rounded-lg flex items-center justify-center text-slate-900 transition">
                                 <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
                             </button>
                         </div>
@@ -348,31 +354,31 @@
                 </div>
 
                 <!-- Support Direct Labo -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
-                    <h4 class="text-base font-black font-outfit text-slate-900 mb-1.5">Support Direct Labo</h4>
-                    <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                <div class="bg-slate-900/75 rounded-3xl p-6 border border-cyan-500/20 shadow-2xl backdrop-blur-xl">
+                    <h4 class="text-base font-black font-outfit text-white mb-1.5">Support Direct Labo</h4>
+                    <p class="text-slate-300 text-xs leading-relaxed mb-4">
                         Un doute avant votre prélèvement ? Notre équipe de biologistes est à votre écoute.
                     </p>
 
                     <div class="space-y-2.5">
-                        <a href="tel:0669084702"
-                           class="flex items-center gap-3 bg-slate-50 hover:bg-indigo-50/60 p-3 rounded-xl border border-slate-200 transition">
-                            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                        <a href="tel:0798918903"
+                           class="flex items-center gap-3 bg-slate-800/70 hover:bg-slate-800 p-3 rounded-xl border border-slate-700/80 transition">
+                            <span class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
                             </span>
                             <div>
-                                <p class="text-[10px] text-slate-500 uppercase font-bold">Téléphone Labo</p>
-                                <p class="text-xs font-bold text-slate-900">0669 08 47 02</p>
+                                <p class="text-[10px] text-slate-400 uppercase font-bold">Téléphone Labo</p>
+                                <p class="text-xs font-bold text-white">0798 91 89 03</p>
                             </div>
                         </a>
                         <a href="mailto:info.genderlab.dz@gmail.com"
-                           class="flex items-center gap-3 bg-slate-50 hover:bg-emerald-50/60 p-3 rounded-xl border border-slate-200 transition">
-                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                           class="flex items-center gap-3 bg-slate-800/70 hover:bg-slate-800 p-3 rounded-xl border border-slate-700/80 transition">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                             </span>
                             <div class="min-w-0">
-                                <p class="text-[10px] text-slate-500 uppercase font-bold">E-mail</p>
-                                <p class="text-xs font-bold text-slate-900 truncate">info.genderlab.dz@gmail.com</p>
+                                <p class="text-[10px] text-slate-400 uppercase font-bold">E-mail</p>
+                                <p class="text-xs font-bold text-white truncate">info.genderlab.dz@gmail.com</p>
                             </div>
                         </a>
                     </div>
@@ -380,6 +386,7 @@
 
             </div>
         </div>
+    </div>
     </div>
 
     <style>

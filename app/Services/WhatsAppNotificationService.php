@@ -40,12 +40,6 @@ class WhatsAppNotificationService
 
     private function formatSampleMessage(Sample $sample): string
     {
-        $analysisLabels = [
-            'sexage' => 'Sexage ADN (PCR)',
-            'parentage' => 'Test de Parenté',
-            'pathogens' => 'Bilan Pathogènes (PCR)',
-        ];
-
         $sampleLabels = [
             'feather' => 'Plume',
             'blood' => 'Sang',
@@ -60,7 +54,7 @@ class WhatsAppNotificationService
         $clientName = $sample->user->name ?? 'Client';
         $clientPhone = $sample->user->phone ?: ($sample->user->email ?? 'Non renseigné');
         $speciesName = $sample->custom_species_name ?: ($sample->species->name ?? 'Non spécifiée');
-        $analysis = $analysisLabels[$sample->analysis_type] ?? $sample->analysis_type;
+        $analysis = Sample::formatAnalysisTypes($sample->analysis_type);
         $support = $sampleLabels[$sample->sample_type] ?? $sample->sample_type;
         $delivery = $deliveryLabels[$sample->delivery_method] ?? $sample->delivery_method;
         $price = number_format((int) $sample->estimated_price, 0, ',', ' ') . ' DA';

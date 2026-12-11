@@ -220,11 +220,7 @@
                                                 'Completed' => ['bg-emerald-50 text-emerald-700 border-emerald-200', 'bg-emerald-500', 'Certifié'],
                                                 default => ['bg-slate-100 text-slate-700 border-slate-200', 'bg-slate-400', 'En attente'],
                                             };
-                                            $analysisName = match($sample->analysis_type ?? 'sexage') {
-                                                'pathogens' => 'Pathogènes PCR',
-                                                'parentage' => 'Test Parenté',
-                                                default => 'Sexage ADN',
-                                            };
+                                            $analysisName = \App\Models\Sample::formatAnalysisTypes($sample->analysis_type, true);
                                         @endphp
                                         <tr x-show="matches(@js($sample->id), @js($speciesDisplay), @js($sample->notes ?? ''), @js($sample->status))"
                                             class="hover:bg-slate-50/70 transition group">

@@ -18,11 +18,7 @@
     $speciesName = $sample->custom_species_name ?: ($sample->species->name ?? 'Espèce non spécifiée');
     $speciesFamily = $sample->species->family ?? 'Non spécifiée';
     $primerSet = $sample->species->primer_set ?: 'CHD1 Universel';
-    $analysisLabel = match($sample->analysis_type ?? 'sexage') {
-        'pathogens' => 'Bilan Pathogènes (PCR)',
-        'parentage' => 'Test de Parenté ADN',
-        default => 'Sexage Moléculaire Aviaire (PCR)',
-    };
+    $analysisLabel = \App\Models\Sample::formatAnalysisTypes($sample->analysis_type);
     $sampleTypeLabel = match($sample->sample_type) {
         'feather' => 'Plume',
         'blood' => 'Sang',

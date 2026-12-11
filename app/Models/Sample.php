@@ -41,4 +41,40 @@ class Sample extends Model
     {
         return $this->hasOne(Result::class);
     }
+
+    /**
+     * Parse stored comma-separated analysis_type string into normalized keys.
+     *
+     * @return list<string>
+     */
+    public static function parseAnalysisTypes(?string $value): array
+    {
+        $parts = array_filter(array_map('trim', explode(',', (string) $value)));
+        $valid = array_values(array_unique(array_intersect($parts, ['sexage', 'parentage', 'pathogens'])));
+
+        return $valid ?: ['sexage'];
+    }
+
+    /**
+     * Format one or multiple analysis types into a human-readable French label.
+     */
+    public static function formatAnalysisTypes(?string $value, bool $compact = false): string
+    {
+        $labels = $compact
+            ? [
+                'sexage' => 'Sexage ADN',
+                'parentage' => 'Test Parenté',
+                'pathogens' => 'Bilan Pathogènes',
+            ]
+            : [
+                'sexage' => 'Sexage ADN (PCR)',
+                'parentage' => 'Test de Parenté',
+                'pathogens' => 'Bilan Pathogènes (PCR)',
+            ];
+
+        return implode(' + ', array_map(
+            fn (string $type) => $labels[$type] ?? 'Sexage ADN (PCR)',
+            self::parseAnalysisTypes($value)
+        ));
+    }
 }

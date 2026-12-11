@@ -29,9 +29,9 @@
              unitPrices: @js($unitPrices),
              initialSpeciesId: @js(old('species_id', '')),
              initialCustomSpecies: @js(old('custom_species_name', '')),
-             initialAnalysisType: @js(old('analysis_type', 'sexage')),
+             initialAnalysisTypes: @js(old('analysis_types', ['sexage'])),
              initialSampleType: @js(old('sample_type', 'feather')),
-             initialQuantity: @js((int) old('quantity', 3)),
+             initialQuantity: @js((int) old('quantity', 1)),
              initialDelivery: @js(old('delivery_method', 'courier')),
              initialNotes: @js(old('notes', '')),
              assistantUrl: @js(route('client.assistant')),
@@ -94,28 +94,37 @@
                                 <p class="text-slate-500 text-sm mt-1">Ces informations seront associées au QR BioTag et au certificat PDF final.</p>
                             </div>
 
-                            <!-- Analysis Type Cards -->
+                            <!-- Analysis Type Cards (Multi-select) -->
                             <div class="mb-7">
-                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-3">Type d'analyse</label>
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Prestations souhaitées *</label>
+                                    <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">Choix multiple possible</span>
+                                </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                    <label class="cursor-pointer rounded-2xl border-2 p-4 transition-all"
-                                           :class="analysisType === 'sexage' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'">
-                                        <input type="radio" name="analysis_type" value="sexage" x-model="analysisType" class="sr-only">
-                                        <div class="text-sm font-black text-slate-900">Sexage ADN</div>
+                                    <label class="cursor-pointer rounded-2xl border-2 p-4 transition-all relative"
+                                           :class="analysisTypes.includes('sexage') ? 'border-indigo-600 bg-indigo-50/60 shadow-sm' : 'border-slate-200 bg-slate-50 hover:border-slate-300'">
+                                        <input type="checkbox" name="analysis_types[]" value="sexage" x-model="analysisTypes" class="sr-only">
+                                        <span class="absolute top-3 right-3 w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold border transition"
+                                              :class="analysisTypes.includes('sexage') ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-transparent'">✓</span>
+                                        <div class="text-sm font-black text-slate-900 pr-6">Sexage ADN</div>
                                         <div class="text-xs text-slate-500 mt-0.5">PCR CHD1 (♂ / ♀)</div>
                                         <div class="text-xs font-bold text-indigo-700 mt-2 tabular-nums">8 000 DA / unité</div>
                                     </label>
-                                    <label class="cursor-pointer rounded-2xl border-2 p-4 transition-all"
-                                           :class="analysisType === 'parentage' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'">
-                                        <input type="radio" name="analysis_type" value="parentage" x-model="analysisType" class="sr-only">
-                                        <div class="text-sm font-black text-slate-900">Test de Parenté</div>
+                                    <label class="cursor-pointer rounded-2xl border-2 p-4 transition-all relative"
+                                           :class="analysisTypes.includes('parentage') ? 'border-indigo-600 bg-indigo-50/60 shadow-sm' : 'border-slate-200 bg-slate-50 hover:border-slate-300'">
+                                        <input type="checkbox" name="analysis_types[]" value="parentage" x-model="analysisTypes" class="sr-only">
+                                        <span class="absolute top-3 right-3 w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold border transition"
+                                              :class="analysisTypes.includes('parentage') ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-transparent'">✓</span>
+                                        <div class="text-sm font-black text-slate-900 pr-6">Test de Parenté</div>
                                         <div class="text-xs text-slate-500 mt-0.5">Filiation &amp; lignée</div>
                                         <div class="text-xs font-bold text-indigo-700 mt-2 tabular-nums">10 000 DA / unité</div>
                                     </label>
-                                    <label class="cursor-pointer rounded-2xl border-2 p-4 transition-all"
-                                           :class="analysisType === 'pathogens' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'">
-                                        <input type="radio" name="analysis_type" value="pathogens" x-model="analysisType" class="sr-only">
-                                        <div class="text-sm font-black text-slate-900">Bilan Pathogènes</div>
+                                    <label class="cursor-pointer rounded-2xl border-2 p-4 transition-all relative"
+                                           :class="analysisTypes.includes('pathogens') ? 'border-indigo-600 bg-indigo-50/60 shadow-sm' : 'border-slate-200 bg-slate-50 hover:border-slate-300'">
+                                        <input type="checkbox" name="analysis_types[]" value="pathogens" x-model="analysisTypes" class="sr-only">
+                                        <span class="absolute top-3 right-3 w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold border transition"
+                                              :class="analysisTypes.includes('pathogens') ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-transparent'">✓</span>
+                                        <div class="text-sm font-black text-slate-900 pr-6">Bilan Pathogènes</div>
                                         <div class="text-xs text-slate-500 mt-0.5">PBFD, Polyoma, Chlamydia</div>
                                         <div class="text-xs font-bold text-indigo-700 mt-2 tabular-nums">3 500 DA / unité</div>
                                     </label>
@@ -323,40 +332,60 @@
                         <div class="text-3xl font-black font-outfit tabular-nums text-white" x-text="formattedTotal + ' DA'"></div>
                         <p class="text-xs text-slate-300 mt-1" x-text="analysisLabel + ' (' + unitPrice.toLocaleString('fr-FR') + ' DA / unité)'"></p>
                         <div class="mt-5 pt-4 border-t border-white/10 space-y-2 text-xs text-slate-300">
-                            <div class="flex justify-between"><span>Sexage ADN</span><span class="font-mono">8 000 DA</span></div>
-                            <div class="flex justify-between"><span>Test de Parenté</span><span class="font-mono">10 000 DA</span></div>
-                            <div class="flex justify-between"><span>Bilan Pathogènes PCR</span><span class="font-mono">3 500 DA</span></div>
+                            <div x-show="analysisTypes.includes('sexage')" class="flex justify-between">
+                                <span>Sexage ADN (<span x-text="quantity"></span> × 8 000 DA)</span>
+                                <span class="font-mono font-bold text-white" x-text="(8000 * Math.max(1, Number(quantity) || 1)).toLocaleString('fr-FR') + ' DA'"></span>
+                            </div>
+                            <div x-show="analysisTypes.includes('parentage')" class="flex justify-between">
+                                <span>Test de Parenté (<span x-text="quantity"></span> × 10 000 DA)</span>
+                                <span class="font-mono font-bold text-white" x-text="(10000 * Math.max(1, Number(quantity) || 1)).toLocaleString('fr-FR') + ' DA'"></span>
+                            </div>
+                            <div x-show="analysisTypes.includes('pathogens')" class="flex justify-between">
+                                <span>Bilan Pathogènes (<span x-text="quantity"></span> × 3 500 DA)</span>
+                                <span class="font-mono font-bold text-white" x-text="(3500 * Math.max(1, Number(quantity) || 1)).toLocaleString('fr-FR') + ' DA'"></span>
+                            </div>
+                            <div x-show="!analysisTypes.length" class="text-amber-300 italic">
+                                Sélectionnez au moins une prestation pour calculer le total.
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Real DB-Backed Lab Assistant -->
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                <h4 class="font-bold text-slate-900 text-sm">Assistant Labo en ligne</h4>
+                    <!-- Assistant Labo Card (Dark Indigo IA Biologiste style) -->
+                    <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 text-white border border-indigo-500/25 shadow-xl relative overflow-hidden">
+                        <div class="absolute -top-10 -right-10 w-36 h-36 bg-cyan-500/15 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-3.5 mb-4 pb-4 border-b border-white/10">
+                                <div class="w-10 h-10 bg-gradient-to-br from-cyan-400 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shrink-0">
+                                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-black font-outfit text-sm uppercase tracking-tight text-white">Assistant Labo</h4>
+                                    <div class="flex items-center gap-1.5 mt-0.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                        <span class="text-[10px] text-cyan-300 font-bold uppercase tracking-widest">En ligne • IA Biologiste</span>
+                                    </div>
+                                </div>
                             </div>
-                            <span class="text-[11px] font-mono text-slate-400">Base SQL</span>
-                        </div>
 
-                        <div x-ref="chatScroll" class="space-y-2.5 max-h-52 overflow-y-auto mb-4 pr-1">
-                            <template x-for="(msg, i) in chatMessages" :key="i">
-                                <div class="p-3 rounded-2xl text-xs leading-relaxed"
-                                     :class="msg.role === 'user' ? 'bg-indigo-600 text-white ml-6' : 'bg-slate-100 text-slate-700 mr-4'"
-                                     x-text="msg.text"></div>
-                            </template>
-                        </div>
+                            <div x-ref="chatScroll" class="space-y-2.5 max-h-52 overflow-y-auto mb-4 pr-1">
+                                <template x-for="(msg, i) in chatMessages" :key="i">
+                                    <div class="p-3 rounded-2xl text-xs leading-relaxed"
+                                         :class="msg.role === 'user' ? 'bg-gradient-to-br from-cyan-500 to-indigo-600 text-white ml-6 shadow-md' : 'bg-slate-900/80 text-slate-200 border border-slate-700/80 mr-4'"
+                                         x-text="msg.text"></div>
+                                </template>
+                            </div>
 
-                        <div class="flex gap-2">
-                            <label for="assistant_question" class="sr-only">Poser une question au laboratoire</label>
-                            <input id="assistant_question" type="text" x-model="chatDraft" @keydown.enter.prevent="sendQuestion()"
-                                   placeholder="Ex: Ara, plume, prix, mon statut..."
-                                   class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
-                            <button type="button" @click="sendQuestion()" :disabled="chatLoading"
-                                    class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer">
-                                <span x-show="!chatLoading">Envoyer</span>
-                                <span x-show="chatLoading" x-cloak>...</span>
-                            </button>
+                            <div class="relative flex items-center">
+                                <label for="assistant_question" class="sr-only">Poser une question au laboratoire</label>
+                                <input id="assistant_question" type="text" x-model="chatDraft" @keydown.enter.prevent="sendQuestion()"
+                                       placeholder="Posez votre question..."
+                                       class="w-full bg-slate-900/85 border border-slate-700 rounded-xl py-3 pl-4 pr-12 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400">
+                                <button type="button" @click="sendQuestion()" :disabled="chatLoading"
+                                        class="absolute right-1.5 w-8 h-8 bg-white hover:bg-cyan-300 disabled:opacity-50 rounded-lg flex items-center justify-center text-slate-900 transition cursor-pointer">
+                                    <svg x-show="!chatLoading" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+                                    <span x-show="chatLoading" x-cloak class="text-[10px] font-bold">...</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -422,7 +451,7 @@
                 unitPrices: config.unitPrices || { sexage: 8000, pathogens: 3500, parentage: 10000 },
                 speciesId: config.initialSpeciesId || '',
                 customSpeciesName: config.initialCustomSpecies || '',
-                analysisType: config.initialAnalysisType || 'sexage',
+                analysisTypes: Array.isArray(config.initialAnalysisTypes) && config.initialAnalysisTypes.length ? config.initialAnalysisTypes : ['sexage'],
                 sampleType: config.initialSampleType || 'feather',
                 quantity: Math.max(1, Number(config.initialQuantity || 1)),
                 deliveryType: config.initialDelivery || 'courier',
@@ -454,11 +483,13 @@
                     return this.selectedSpeciesObj ? this.selectedSpeciesObj.name : 'Non sélectionnée';
                 },
                 get analysisLabel() {
-                    return {
+                    const labels = {
                         sexage: 'Sexage ADN (PCR)',
-                        pathogens: 'Bilan Pathogènes (PCR)',
-                        parentage: 'Test de Parenté'
-                    }[this.analysisType] || 'Sexage ADN';
+                        parentage: 'Test de Parenté',
+                        pathogens: 'Bilan Pathogènes (PCR)'
+                    };
+                    if (!this.analysisTypes.length) return 'Aucune prestation';
+                    return this.analysisTypes.map(t => labels[t] || t).join(' + ');
                 },
                 get sampleTypeLabel() {
                     return {
@@ -475,7 +506,7 @@
                     }[this.sampleType] || '';
                 },
                 get unitPrice() {
-                    return this.unitPrices[this.analysisType] || 8000;
+                    return this.analysisTypes.reduce((sum, t) => sum + (Number(this.unitPrices[t]) || 0), 0);
                 },
                 get formattedTotal() {
                     const qty = Math.max(1, Number(this.quantity) || 1);
@@ -483,6 +514,10 @@
                 },
 
                 validateStep1() {
+                    if (!this.analysisTypes.length) {
+                        this.stepError = 'Veuillez sélectionner au moins une prestation (Sexage, Parenté ou Pathogènes).';
+                        return false;
+                    }
                     if (!this.speciesId) {
                         this.stepError = 'Veuillez sélectionner une espèce avant de continuer.';
                         return false;

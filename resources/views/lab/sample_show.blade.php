@@ -31,11 +31,7 @@
             'eggshell' => 'Coquille',
             default => ucfirst($sample->sample_type),
         };
-        $analysisLabel = match($sample->analysis_type ?? 'sexage') {
-            'pathogens' => 'Bilan Pathogènes (PCR)',
-            'parentage' => 'Test de Parenté',
-            default => 'Sexage ADN (PCR)',
-        };
+        $analysisLabel = \App\Models\Sample::formatAnalysisTypes($sample->analysis_type);
         $deliveryLabel = ($sample->delivery_method ?? 'courier') === 'dropoff' ? 'Dépôt direct au labo' : 'Envoi postal';
     @endphp
 

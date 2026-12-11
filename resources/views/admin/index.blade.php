@@ -172,6 +172,7 @@
                                     <td class="px-6 py-4">
                                         <div class="text-sm font-bold text-slate-900">{{ $s->user->name }}</div>
                                         <div class="text-xs italic text-slate-500">{{ $spName }}</div>
+                                        <div class="text-[11px] font-semibold text-indigo-700 mt-0.5">{{ \App\Models\Sample::formatAnalysisTypes($s->analysis_type, true) }}</div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="flex items-center gap-1.5">

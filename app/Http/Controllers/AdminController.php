@@ -174,7 +174,7 @@ class AdminController extends Controller
                     $s->user->email ?? '',
                     $s->user->breeder_id ?? '',
                     $sp,
-                    $s->analysis_type ?? 'sexage',
+                    \App\Models\Sample::formatAnalysisTypes($s->analysis_type),
                     $s->sample_type,
                     $s->quantity ?? 1,
                     $s->status,

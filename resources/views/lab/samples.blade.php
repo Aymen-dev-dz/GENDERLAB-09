@@ -98,11 +98,7 @@
                                             'eggshell' => 'Coquille',
                                             default => ucfirst($sample->sample_type),
                                         };
-                                        $analysisLabel = match($sample->analysis_type ?? 'sexage') {
-                                            'pathogens' => 'Pathogènes',
-                                            'parentage' => 'Parenté',
-                                            default => 'Sexage ADN',
-                                        };
+                                        $analysisLabel = \App\Models\Sample::formatAnalysisTypes($sample->analysis_type, true);
                                         [$statusClass, $statusLabel] = match($sample->status) {
                                             'Received' => ['bg-blue-50 text-blue-700 border-blue-200', 'Reçu'],
                                             'Processing' => ['bg-amber-50 text-amber-700 border-amber-200', 'En PCR'],
