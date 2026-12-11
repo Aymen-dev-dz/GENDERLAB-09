@@ -395,9 +395,9 @@
                 </div>
 
                 <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                    <a href="tel:0669084702" class="inline-flex items-center justify-center gap-2 text-xs text-slate-700 hover:text-[#0D5B9E] py-2 px-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <a href="tel:0798918903" class="inline-flex items-center justify-center gap-2 text-xs text-slate-700 hover:text-[#0D5B9E] py-2 px-3 rounded-xl bg-slate-50 border border-slate-200">
                         <span class="w-2 h-2 rounded-full bg-[#5A9B38]"></span>
-                        Labo Algérie · 0669 08 47 02
+                        Labo Algérie · 0798 91 89 03
                     </a>
                     <div class="flex gap-2.5 flex-1 sm:flex-initial">
                         @auth
@@ -1323,7 +1323,7 @@
                 <template x-if="legalModal === 'mentions'">
                     <div class="space-y-2">
                         <p><strong>GenDer Lab</strong> — Laboratoire de sexage moléculaire et de diagnostic génétique aviaire (Algérie).</p>
-                        <p>Contact : <a href="mailto:info.genderlab.dz@gmail.com" class="text-cyan-300 underline">info.genderlab.dz@gmail.com</a> · Téléphone : 0669 08 47 02.</p>
+                        <p>Contact : <a href="mailto:info.genderlab.dz@gmail.com" class="text-cyan-300 underline">info.genderlab.dz@gmail.com</a> · Téléphone : 0798 91 89 03.</p>
                     </div>
                 </template>
                 <template x-if="legalModal === 'privacy'">

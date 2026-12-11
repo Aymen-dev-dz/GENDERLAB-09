@@ -53,7 +53,7 @@
                                 Préparez et envoyez vos échantillons en toute sécurité
                             </h3>
                             <p class="text-slate-300 text-sm leading-relaxed">
-                                Suivez nos bonnes pratiques pour les prélèvements (Plume, Sang ou Coquille) et recevez vos résultats certifiés sous <strong class="text-white">24h à 72h</strong> avec une précision de <strong class="text-emerald-300">99,9 %</strong>.
+                                Suivez nos bonnes pratiques pour les prélèvements (Plume, Sang ou Coquille) et recevez vos résultats certifiés sous <strong class="text-white">24h</strong> avec une précision de <strong class="text-emerald-300">99,9 %</strong>.
                             </p>
                         </div>
 
@@ -216,7 +216,7 @@
                 <div class="bg-slate-900/75 rounded-3xl p-6 sm:p-8 border border-cyan-500/20 shadow-2xl backdrop-blur-xl">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
                         <h3 class="text-xl font-black font-outfit text-white">Expédition &amp; Réception</h3>
-                        <span class="text-xs font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-400/25 px-3 py-1 rounded-full w-fit">Laboratoire Algérie • 24h à 72h</span>
+                        <span class="text-xs font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-400/25 px-3 py-1 rounded-full w-fit">Laboratoire Algérie • 24h</span>
                     </div>
                     <p class="text-slate-300 text-sm leading-relaxed mb-6">
                         Envoyez votre colis via un transporteur ou déposez-le directement au laboratoire. Les analyses (Sexage ADN, Parenté ou Bilan Pathogènes) démarrent dès réception.
