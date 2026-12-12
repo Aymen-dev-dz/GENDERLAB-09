@@ -333,16 +333,16 @@
                         <p class="text-xs text-slate-300 mt-1" x-text="analysisLabel + ' (' + unitPrice.toLocaleString('fr-FR') + ' DA / unité)'"></p>
                         <div class="mt-5 pt-4 border-t border-white/10 space-y-2 text-xs text-slate-300">
                             <div x-show="analysisTypes.includes('sexage')" class="flex justify-between">
-                                <span>Sexage ADN (<span x-text="quantity"></span> × 8 000 DA)</span>
-                                <span class="font-mono font-bold text-white" x-text="(8000 * Math.max(1, Number(quantity) || 1)).toLocaleString('fr-FR') + ' DA'"></span>
+                                <span>Sexage ADN</span>
+                                <span class="font-mono font-bold text-white">8 000 DA</span>
                             </div>
                             <div x-show="analysisTypes.includes('parentage')" class="flex justify-between">
-                                <span>Test de Parenté (<span x-text="quantity"></span> × 10 000 DA)</span>
-                                <span class="font-mono font-bold text-white" x-text="(10000 * Math.max(1, Number(quantity) || 1)).toLocaleString('fr-FR') + ' DA'"></span>
+                                <span>Test de Parenté</span>
+                                <span class="font-mono font-bold text-white">10 000 DA</span>
                             </div>
                             <div x-show="analysisTypes.includes('pathogens')" class="flex justify-between">
-                                <span>Bilan Pathogènes (<span x-text="quantity"></span> × 3 500 DA)</span>
-                                <span class="font-mono font-bold text-white" x-text="(3500 * Math.max(1, Number(quantity) || 1)).toLocaleString('fr-FR') + ' DA'"></span>
+                                <span>Bilan Pathogènes</span>
+                                <span class="font-mono font-bold text-white">3 500 DA</span>
                             </div>
                             <div x-show="!analysisTypes.length" class="text-amber-300 italic">
                                 Sélectionnez au moins une prestation pour calculer le total.
@@ -509,8 +509,7 @@
                     return this.analysisTypes.reduce((sum, t) => sum + (Number(this.unitPrices[t]) || 0), 0);
                 },
                 get formattedTotal() {
-                    const qty = Math.max(1, Number(this.quantity) || 1);
-                    return (this.unitPrice * qty).toLocaleString('fr-FR');
+                    return this.unitPrice.toLocaleString('fr-FR');
                 },
 
                 validateStep1() {

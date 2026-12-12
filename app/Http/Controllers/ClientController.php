@@ -99,8 +99,7 @@ class ClientController extends Controller
 
         $analysisType = implode(',', $selectedTypes);
         $quantity = (int) $request->quantity;
-        $unitSum = array_sum(array_map(fn (string $t) => self::UNIT_PRICES[$t] ?? 8000, $selectedTypes));
-        $estimatedPrice = $unitSum * $quantity;
+        $estimatedPrice = array_sum(array_map(fn (string $t) => self::UNIT_PRICES[$t] ?? 8000, $selectedTypes));
 
         $sample = Sample::create([
             'user_id' => Auth::id(),
